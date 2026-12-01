@@ -1,5 +1,4 @@
 # Run with prek (`uvx --from prek==0.5.7 prek install`); CI runs the zizmor hook too.
-# Fast hygiene and in-place autofix hooks run on `pre-commit`; project-wide lint, typecheck, and unit tests run on `pre-push`.
 minimum_prek_version: "0.5.7"
 default_install_hook_types: [pre-commit, pre-push]
 repos:
@@ -16,9 +15,6 @@ repos:
         stages: [pre-commit]
   - repo: local
     hooks:
-      # Formats staged code, `.astro`, CSS, JSON, YAML, and hand-written Markdown with oxfmt (see .oxfmtrc.jsonc).
-      # `.oxfmtrc.jsonc` ignores `decks/`, `public/`, `docs/`, and marimo-exported notebook Markdown
-      # (`content/blog/<slug>/<notebook>.md`); `just marimo-export` writes those.
       - id: oxfmt
         name: oxfmt
         entry: pnpm exec oxfmt --write --no-error-on-unmatched-pattern
@@ -32,11 +28,9 @@ repos:
         pass_filenames: true
         entry: just marimo-export
         stages: [pre-commit]
-      # Lints JS/TS and Astro/Vue `<script>` blocks with oxlint (`--type-aware`, see .oxlintrc.json).
-      # Runs `astro sync` first so `.astro/types` is present on a fresh checkout.
-      - id: oxlint
-        name: oxlint
-        entry: sh -c 'pnpm exec astro sync && pnpm exec oxlint --type-aware --deny-warnings'
+      - id: lint
+        name: lint
+        entry: pnpm lint
         language: system
         pass_filenames: false
         always_run: true

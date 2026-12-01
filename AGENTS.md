@@ -2,14 +2,13 @@
 
 - Titles, both for the blog and the articles, should be lowercase.
 - In posts every line of text is its own paragraph: write one paragraph per line and never hard-wrap prose.
-- oxfmt formats code, `.astro`, CSS, JSON, YAML, and hand-written Markdown (including `content/*.md` and each post's `index.md`, never marimo-exported notebook Markdown); oxlint lints JS/TS and `.astro` `<script>` blocks.
 - Work on feature branches, never directly on `main`
 - Delete branches after merging
 - Commit frequently and atomically - Each commit should represent one logical change
 
 # Plugins
 
-- Put each feature the blog adds on top of Astro in its own `src/plugins/<name>/` folder, with its tests and styles, and list its switch in `src/plugins/README.md`.
+- Put each feature the blog adds on top of Astro in its own `src/plugins/<name>/` folder, with its tests and styles.
 
 # Drafting editor
 
@@ -27,7 +26,6 @@
 - Add talks and editions in `content/talks/talks.json`; deck links are `/talks/<slug>/`.
 - Keep Slidev decks in `decks/` as imported, apart from build fixes; don't move old decks onto the slides theme unless asked.
 - Start new decks with `just talk <slug>` so they use `themes/slides/`; put shared colours and fonts in `src/styles/tokens.css`, not in the theme.
-- Run `pnpm lint`, `pnpm typecheck`, `pnpm test:unit` and `pnpm test` after changing the talks page or the build.
 
 # Code
 
