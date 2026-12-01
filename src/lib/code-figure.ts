@@ -7,9 +7,10 @@ export function codeFigure(): ShikiTransformer {
   return {
     name: "code-figure",
     root(root) {
+      // oxlint-disable-next-line no-underscore-dangle -- Shiki exposes the raw fence metadata as meta.__raw
       const meta = this.options.meta?.__raw ?? "";
       // Astro hands a fence without a language to Shiki as "plaintext".
-      const { lang = "plaintext" } = this.options;
+      const { lang } = this.options;
       const caption = /name="([^"]+)"/.exec(meta)?.[1] ?? (lang === "plaintext" ? "text" : lang);
       root.children = [
         {

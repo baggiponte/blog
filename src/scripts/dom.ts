@@ -1,12 +1,21 @@
 // Small DOM helpers shared by the page scripts.
 
 // The element matching selector, which the page always renders: fail loudly if a template change drops it.
-export function find<T extends Element = HTMLElement>(selector: string, root: ParentNode = document): T {
-  const element = root.querySelector<T>(selector);
-  if (element === null) {
+export function find(selector: string, root?: ParentNode): HTMLElement;
+export function find<T extends Element>(selector: string, root: ParentNode, kind: abstract new () => T): T;
+export function find(
+  selector: string,
+  root: ParentNode = document,
+  kind: abstract new () => Element = HTMLElement,
+): Element {
+  const node = root.querySelector(selector);
+  if (node === null) {
     throw new Error(`no ${selector} on this page`);
   }
-  return element;
+  if (!(node instanceof kind)) {
+    throw new Error(`${selector} is not a ${kind.name}`);
+  }
+  return node;
 }
 
 // document.createElement with its properties and children in one call. Text children are set as text, never as

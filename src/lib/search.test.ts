@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { type SearchEntry, search } from "./search.ts";
+import { parseSearchIndex, type SearchEntry, search } from "./search.ts";
 
 // Newest first, as /search.json lists them.
 const entry = (title: string, text: string): SearchEntry => ({ title, text, description: "", date: "", url: "" });
@@ -28,4 +28,10 @@ test("posts matching more words in the title come first, then newest", () => {
   ]);
   assert.deepEqual(titles("linear regression"), ["from the ground up: linear regression"]);
   assert.deepEqual(titles("polars linear"), ["polars tricks"]);
+});
+
+test("parseSearchIndex accepts valid entries and rejects malformed payloads", () => {
+  assert.deepEqual(parseSearchIndex(index), index);
+  assert.throws(() => parseSearchIndex({}), /invalid search index/);
+  assert.throws(() => parseSearchIndex([{ title: "only title" }]), /invalid search index/);
 });

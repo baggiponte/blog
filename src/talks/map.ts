@@ -43,6 +43,7 @@ export function locate(name: string, at: [number, number]): [number, number] {
 // One dot per grid cell whose centre is on land, as a single path of zero-length round-capped strokes.
 export function landDots() {
   // The JSON import is typed by its contents; topojson-client wants its own Topology type.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- world-atlas JSON is inferred with wide string types rather than topojson's Topology
   const topology = land as unknown as Parameters<typeof feature>[0];
   const coastlines = topology.objects.land;
   if (coastlines === undefined) {

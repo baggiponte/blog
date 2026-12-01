@@ -56,7 +56,7 @@ export function canonicalLink(link: string): URL | undefined {
   if (url.protocol !== "https:" && url.protocol !== "http:") {
     return undefined;
   }
-  for (const key of [...url.searchParams.keys()]) {
+  for (const key of Array.from(url.searchParams.keys())) {
     if (tracking.test(key)) {
       url.searchParams.delete(key);
     }
@@ -74,7 +74,7 @@ const defaultTitle = (type: MediaType, verb: Platform["verb"]): string =>
 
 // A picture on the other site would be fetched by every reader's browser, so an image is a file, which the remark
 // plugin turns into a Markdown image for Astro to resize.
-const image = z
+const imagePath = z
   .string()
   .min(1)
   .refine(path => !/^[a-z][a-z\d+.-]*:/i.test(path), "a file next to index.md, not a link");
@@ -85,7 +85,7 @@ export const cardSchema = z
     url: z.string(),
     title: z.string().min(1).optional(),
     note: z.string().min(1).optional(),
-    image: image.optional(),
+    image: imagePath.optional(),
     site: z.string().min(1).optional(),
   })
   .transform((card, context): Card => {

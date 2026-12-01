@@ -8,7 +8,7 @@ export function remarkLineParagraphs(): (tree: Root) => void {
   return tree => {
     visit(tree, "paragraph", (node, index, parent) => {
       if (parent === undefined || index === undefined) {
-        return;
+        return undefined;
       }
       const lines: PhrasingContent[][] = [[]];
       for (const child of node.children) {
@@ -29,7 +29,7 @@ export function remarkLineParagraphs(): (tree: Root) => void {
         .filter(children => children.length > 0)
         .map(children => ({ type: "paragraph", children }));
       if (paragraphs.length <= 1) {
-        return;
+        return undefined;
       }
       parent.children.splice(index, 1, ...paragraphs);
       return index + paragraphs.length;

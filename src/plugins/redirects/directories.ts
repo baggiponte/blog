@@ -17,5 +17,5 @@ export async function directoryRedirects(dist: string): Promise<string[]> {
     }
   }
   await visit(dist, "");
-  return redirects.sort();
+  return redirects.toSorted();
 }
