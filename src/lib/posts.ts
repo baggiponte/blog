@@ -1,5 +1,5 @@
-import { type CollectionEntry, getCollection, getEntry } from "astro:content";
 import type { GetStaticPaths } from "astro";
+import { type CollectionEntry, getCollection, getEntry } from "astro:content";
 
 import { plainMarkdown } from "./markdown.ts";
 import { slugOfDir } from "./slugs.ts";

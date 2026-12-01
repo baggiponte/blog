@@ -12,12 +12,12 @@ Production is the Cloudflare Worker `blog` on `baggiponte.com` and
 `www.baggiponte.com`, deployed by Workers Builds on every push to `main`.
 Its build settings live in the Cloudflare dashboard:
 
-| setting | value |
-| --- | --- |
-| Git repository | `baggiponte/blog`, production branch `main` |
-| Build command | `pnpm build` |
-| Deploy command | `pnpm run deploy` |
-| Non-production branch builds | off (GitHub CI checks PRs) |
+| setting                      | value                                       |
+| ---------------------------- | ------------------------------------------- |
+| Git repository               | `baggiponte/blog`, production branch `main` |
+| Build command                | `pnpm build`                                |
+| Deploy command               | `pnpm run deploy`                           |
+| Non-production branch builds | off (GitHub CI checks PRs)                  |
 
 Node and pnpm come from `package.json`. The build runs `astro build` into
 `dist/`, where two integrations in `src/plugins/` build the Slidev decks and
@@ -41,16 +41,18 @@ pnpm test        # browser tests against the production build in dist/
 ## Checks
 
 Install local hooks with `uvx --from prek==0.5.7 prek install`: Zizmor audits
-workflows, Gitleaks scans staged changes and Biome lints and formats the code
-(see `biome.jsonc`; `.astro` files are linted but not formatted yet). `tsc`
+workflows, Gitleaks scans staged changes, `oxlint` (`--type-aware`, see
+`.oxlintrc.json`) lints JS/TS and `.astro` `<script>` blocks, and `oxfmt` (see
+`.oxfmtrc.jsonc`) formats code, CSS, JSON, YAML, and hand-written Markdown
+(`.astro` templates and marimo-exported notebook Markdown are excluded). `tsc`
 checks every `.ts` file with Astro's strictest preset; it can't read `.astro`
 files until TypeScript 7.1, so their frontmatter only wires up `.ts` modules.
 Unit tests sit next to the code as `src/**/*.test.ts` (`pnpm test:unit`);
-browser tests are in `tests/`. CI runs Zizmor, the notebook export check, Biome, tsc, the
-unit tests, the production build and the browser tests on PRs, with read-only
-permissions; `main` is checked by Workers Builds itself. GitHub secret scanning
-with push protection covers secrets on push. Rulesets protect `main` from
-deletion and force pushes.
+browser tests are in `tests/`. CI runs Zizmor, the notebook export check,
+`oxlint` and `oxfmt`, `tsc`, the unit tests, the production build and the
+browser tests on PRs, with read-only permissions; `main` is checked by Workers
+Builds itself. GitHub secret scanning with push protection covers secrets on
+push. Rulesets protect `main` from deletion and force pushes.
 
 ## Update
 

@@ -2,10 +2,6 @@
   "name": "blog",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.15.0",
-  "engines": {
-    "node": ">=22.18.0"
-  },
   "scripts": {
     "build": "astro build && CLOUDFLARE_CF_AUTH=true cf-wrangler build",
     "build:slides-theme": "slidev build themes/slides/example/slides.md --out node_modules/.build",
@@ -17,14 +13,13 @@
     "test": "playwright test",
     "test:unit": "node --test \"src/**/*.test.ts\"",
     "typecheck": "astro sync && tsc",
-    "lint": "biome ci . && oxfmt --check 'content/*.md' 'content/blog/*/index.md'",
-    "format": "biome check --write . && oxfmt --write 'content/*.md' 'content/blog/*/index.md'"
+    "lint": "oxlint --type-aware --deny-warnings && oxfmt --check .",
+    "format": "oxfmt --write ."
   },
   "devDependencies": {
     "@astrojs/markdown-remark": "7.3.2",
     "@astrojs/rss": "4.0.19",
     "@astrojs/sitemap": "3.7.4",
-    "@biomejs/biome": "2.5.15",
     "@fontsource-variable/bricolage-grotesque": "5.3.0",
     "@fontsource-variable/instrument-sans": "5.3.0",
     "@fontsource/bricolage-grotesque": "5.3.0",
@@ -39,7 +34,9 @@
     "astro": "7.4.7",
     "cf": "1.0.0-beta.18",
     "d3-geo": "3.1.1",
-    "oxfmt": "0.74.0",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "oxlint-tsgolint": "7.0.2009",
     "satori": "0.63.2",
     "sharp": "0.35.5",
     "topojson-client": "3.1.0",
@@ -48,5 +45,9 @@
     "world-atlas": "2.0.2",
     "wrangler": "4.152.0",
     "zod": "4.6.7"
-  }
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "packageManager": "pnpm@12.15.0"
 }

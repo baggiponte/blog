@@ -2,6 +2,7 @@ import type { APIRoute, InferGetStaticPropsType } from "astro";
 
 import { getPostPaths } from "../../lib/posts.ts";
 import { displayFonts, lightPalette, renderPreview } from "../../plugins/preview/preview.ts";
+
 import tokens from "../../styles/tokens.css?raw";
 
 export const getStaticPaths = getPostPaths;

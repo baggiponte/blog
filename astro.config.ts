@@ -1,5 +1,6 @@
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
+
 import { markdown } from "./src/lib/markdown.ts";
 import { decks } from "./src/plugins/decks/integration.ts";
 import { fontsource } from "./src/plugins/fonts/fontsource.ts";

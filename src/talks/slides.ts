@@ -1,5 +1,6 @@
 // Kept apart from decks.ts so the talks page doesn't load Slidev just to list the decks.
 import { dirname } from "node:path";
+
 import { parser } from "@slidev/cli";
 
 import { deckEntry } from "./decks.ts";

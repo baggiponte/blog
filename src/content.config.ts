@@ -1,7 +1,8 @@
-import { defineCollection } from "astro:content";
 import { dirname } from "node:path";
+
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { defineCollection } from "astro:content";
 
 import { postSchema } from "./lib/post-schema.ts";
 
