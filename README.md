@@ -66,14 +66,14 @@ The [just](https://github.com/casey/just) recipes create content; everything
 else is a `pnpm` script.
 
 ```bash
-just new <title>             # long post, opened in the editor
-just tidbit <title>          # tidbits entry, opened in the editor
+just new <title>             # create a draft long post
+just tidbit <title>          # create a draft tidbits entry
 just notebook <name> <title> # marimo notebook post, opened in marimo
 ```
 
 `just new` and `just tidbit` take the title as you'd write it (`just new perché
-il café è buono`), name the folder after it (`perche-il-cafe-e-buono`), then
-start `astro dev` and open the new draft at `/editor/#<folder>`.
+il café è buono`), name the folder after it (`perche-il-cafe-e-buono`), and
+write `content/blog/<folder>/index.md`.
 `just notebook analysis una prova` writes the same draft with
 `notebook: analysis.md` and opens `analysis.py` in a marimo sandbox.
 
@@ -86,7 +86,7 @@ description, which a published post may not. Wrap text in `==double equals==` to
 A `card` code block becomes a card, anywhere in a post: a bookmark for a page to read, or a song, podcast or video
 that opens on Spotify or YouTube. Only `url` is required: the link decides the type (a Spotify track is a song, an
 episode a podcast, a YouTube link a video, anything else a link), and without a title or an image the card fills them
-in. The build never fetches anything. The editor refuses to save a block the build would refuse.
+in. The build never fetches anything.
 
 ```card
 url: https://jvns.ca/blog/2024/02/16/popular-git-config-options/
@@ -103,41 +103,11 @@ hard-wrap prose.
 Every post is also served as raw Markdown at `/blog/<slug>.md`, which the copy
 page button uses.
 
-### Editor
-
-`pnpm dev` also serves a drafting editor at
-<http://localhost:4321/editor/>. It edits the post's `index.md` in one pane with
-a live preview: away from the cursor the Markdown syntax hides and the text
-reads like the post (headings, emphasis, `==highlights==`, links, images
-inline), while the lines under the cursor show their Markdown to edit. The
-"preview" button adds the post as the dev server renders it beside the text,
-and "vim" turns on vim keys; both choices are remembered. It saves as you type
-(⌘S saves at once). ⌘B, ⌘I, ⌘U and ⌘⇧X toggle bold, italic (`_word_`, as oxfmt writes it), `==highlight==`
-and strikethrough on the selection, with or without vim. A sidebar lists the hand-written posts as a file tree,
-newest first, with a "draft" tag on drafts; the button left of the title hides
-it. "+ new" writes the same draft bundle as `just new`.
-Drag or paste images into the text: each one is saved next to `index.md` with
-a slugified name and linked as `![](./<name>)`, with the cursor between the
-brackets for the alt text. Notebook posts aren't listed, since marimo writes
-them. A save never writes frontmatter the site couldn't build (the status bar
-says why), and never overwrites an `index.md` changed elsewhere since it was
-opened, in another tab or another editor: the status bar says so and saving
-stops until the post is reopened. With no unsaved typing, coming back to the
-tab reloads a post changed elsewhere.
-
-Proofreading: ask Claude to proofread a post (the `proofread` skill in
-`.claude/skills/`) and it writes `suggestions.json` next to `index.md` instead
-of editing the post. Back in the editor, each suggestion shows on the text it
-quotes, struck through with the replacement after it; the cursor on one opens a
-card to accept (⌘↵), edit or reject (⌘⇧↵) it, ⌥] and ⌥[ move between them, and a
-panel lists them all. Accepting is an ordinary edit, so ⌘Z undoes it and brings
-the suggestion back. Decided suggestions leave the file, which goes away once
-none are left; it's gitignored either way.
-them. The editor and its API (`src/plugins/editor/`) exist only in the dev server,
-never in the built site; nothing is committed, so review and commit the bundle
-as usual.
-Changes to the editor's own code, page and API included, apply on a browser
-refresh, without restarting `astro dev`.
+Drafting and proofreading run in the standalone `baggiponte/editor` app. Ask
+Claude to proofread a post (`.claude/skills/proofread/SKILL.md`) and it writes
+gitignored `suggestions.json` next to `index.md` instead of editing the post,
+validated with `node scripts/check-suggestions.ts content/blog/<dir>` and
+reviewed inline in `baggiponte/editor`.
 
 ## Marimo Notebook Posts
 

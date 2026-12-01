@@ -137,12 +137,6 @@ test("code blocks wrap long lines and copy their code", async ({ page, context, 
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await figure.locator("pre").innerText());
 });
 
-test("the drafting editor only exists in astro dev, never on the built site", async ({ request }) => {
-  for (const path of ["/editor/", "/__editor/posts"]) {
-    expect((await request.get(path)).status(), path).toBe(404);
-  }
-});
-
 test("every response carries the security headers", async ({ request }) => {
   for (const path of ["/", "/talks/", "/favicon.svg"]) {
     const headers = (await request.get(path)).headers();

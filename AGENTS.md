@@ -13,8 +13,7 @@
 
 # Drafting editor
 
-* The editor at `/editor/` lives in `src/plugins/editor/` and only runs in `astro dev`; keep it out of the build.
-* It edits hand-written bundles only, writing `index.md` and images next to it; never let it touch notebook posts.
+* The drafting and proofreading UI lives in the standalone `baggiponte/editor` repository, not in this repo. It edits hand-written bundles only and guards marimo notebook posts.
 
 # Marimo notebook posts
 

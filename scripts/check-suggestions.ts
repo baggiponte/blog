@@ -1,10 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { parseSuggestions, place } from "../src/plugins/editor/suggestion.ts";
+import { parseSuggestions, place } from "../src/lib/suggestions.ts";
 
-// Checks a post's suggestions.json the way the editor will read it: the format, and whether each quote is found once
-// in index.md. Claude runs it after writing the file (.claude/skills/proofread/SKILL.md).
+// Checks a post's suggestions.json: the format, and whether each quote is found once in index.md.
+// Claude runs it after writing the file (.claude/skills/proofread/SKILL.md).
 //   node scripts/check-suggestions.ts content/blog/<dir>
 
 const dir = process.argv[2];
