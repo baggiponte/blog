@@ -1,5 +1,5 @@
 // Theme toggle, ⌘K search, code block buttons, copy page, rotating bio.
-import { type SearchEntry, search } from "../lib/search.ts";
+import { parseSearchIndex, type SearchEntry, search } from "../lib/search.ts";
 import { element, find } from "./dom.ts";
 
 // ---- theme --------------------------------------------------------------
@@ -17,7 +17,7 @@ find(".theme-toggle").addEventListener("click", () => {
 
 // ---- search -------------------------------------------------------------
 const modal = find("[data-search]");
-const input = find<HTMLInputElement>("input", modal);
+const input = find("input", modal, HTMLInputElement);
 const results = find("[role=listbox]", modal);
 // Fetched on first open and kept; dropped on failure so the next open tries again.
 let index: Promise<SearchEntry[]> | undefined;
@@ -30,7 +30,7 @@ async function loadIndex(): Promise<SearchEntry[]> {
     throw new Error(`/search.json: ${response.status}`);
   }
   // Built by pages/search.json.ts from the same type in the same build.
-  return (await response.json()) as SearchEntry[];
+  return parseSearchIndex(await response.json());
 }
 
 function showNotice(text: string): void {
@@ -179,9 +179,9 @@ for (const figure of document.querySelectorAll<HTMLElement>("figure.code")) {
 // ---- copy page ----------------------------------------------------------
 const copyPage = document.querySelector<HTMLElement>("[data-copy-page]");
 if (copyPage !== null) {
-  const main = find<HTMLButtonElement>(".cp-main", copyPage);
+  const main = find(".cp-main", copyPage, HTMLButtonElement);
   const label = find("span", main);
-  const more = find<HTMLButtonElement>(".cp-more", copyPage);
+  const more = find(".cp-more", copyPage, HTMLButtonElement);
   const menu = find(".cp-menu", copyPage);
   const source = copyPage.dataset.copyPage ?? "";
   // Fetched early so the click handler can write to the clipboard soon enough for Safari, which only allows it
@@ -223,7 +223,10 @@ if (copyPage !== null) {
 // ---- rotating bio -------------------------------------------------------
 const lately = document.querySelector<HTMLElement>("[data-lately]");
 // index.astro writes the phrases from content/lately.md here as a JSON array of strings.
-const lines = JSON.parse(lately?.dataset.lately ?? "[]") as string[];
+const parsedLately: unknown = JSON.parse(lately?.dataset.lately ?? "[]");
+const lines = Array.isArray(parsedLately)
+  ? parsedLately.filter((line): line is string => typeof line === "string")
+  : [];
 if (lately !== null && lines.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
   let current = 0;
   setInterval(() => {

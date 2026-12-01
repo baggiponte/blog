@@ -11,19 +11,20 @@ repos:
       - id: gitleaks
   - repo: local
     hooks:
-      # Formats and lints the staged files Biome covers (see biome.jsonc) with the Biome in package.json.
-      - id: biome
-        name: biome check
-        entry: pnpm exec biome check --write --no-errors-on-unmatched --files-ignore-unknown=true
+      # Lints staged JS/TS and Astro/Vue `<script>` blocks with oxlint (`--type-aware`, see .oxlintrc.json).
+      - id: oxlint
+        name: oxlint
+        entry: pnpm exec oxlint --type-aware --deny-warnings --no-error-on-unmatched-pattern
         language: system
-        types_or: [javascript, ts, json, css, astro]
-      # Formats the hand-written Markdown (pages and each post's index.md) with the oxfmt in package.json. The
-      # Markdown marimo generates next to a notebook is left alone: `just marimo-export` writes it.
+        types_or: [javascript, ts, astro, vue]
+      # Formats staged code, `.astro`, CSS, JSON, YAML, and hand-written Markdown with oxfmt (see .oxfmtrc.jsonc).
+      # `.oxfmtrc.jsonc` ignores `decks/`, `public/`, `docs/`, and marimo-exported notebook Markdown
+      # (`content/blog/<slug>/<notebook>.md`); `just marimo-export` writes those.
       - id: oxfmt
-        name: oxfmt markdown
-        entry: pnpm exec oxfmt --write
+        name: oxfmt
+        entry: pnpm exec oxfmt --write --no-error-on-unmatched-pattern
         language: system
-        files: ^content/([^/]+|blog/[^/]+/index)\.md$
+        types_or: [javascript, ts, astro, json, css, yaml, markdown]
       - id: marimo-export-notebooks
         name: Export marimo notebooks to markdown
         language: system

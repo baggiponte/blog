@@ -1,12 +1,12 @@
 import { type APIRequestContext, expect, test } from "@playwright/test";
 
-import type { SearchEntry } from "../src/lib/search.ts";
+import { parseSearchIndex, type SearchEntry } from "../src/lib/search.ts";
 
 // The posts the site was built with, newest first.
 async function searchIndex(request: APIRequestContext): Promise<SearchEntry[]> {
   const response = await request.get("/search.json");
   expect(response.ok()).toBe(true);
-  return (await response.json()) as SearchEntry[];
+  return parseSearchIndex(await response.json());
 }
 
 test("⌘K finds a post by its title and opens it from the keyboard", async ({ page, request }) => {

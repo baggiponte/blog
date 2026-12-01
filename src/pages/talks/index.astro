@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+
 import "../../styles/talks.css";
 import { loadCatalog } from "../../talks/catalog.ts";
 import { listDecks } from "../../talks/decks.ts";
@@ -19,9 +20,15 @@ const views = renderViews(await loadCatalog(root, await listDecks(root)));
       <p>slides, code and recordings from the times i got on stage.</p>
     </header>
     <nav class="views" aria-label="view">
-      <a href="#map" data-view="map">map</a>
-      <a href="#talks" data-view="talks">by talk</a>
-      <a href="#timeline" data-view="timeline">timeline</a>
+      <a href="#map" data-view="map">
+        map
+      </a>
+      <a href="#talks" data-view="talks">
+        by talk
+      </a>
+      <a href="#timeline" data-view="timeline">
+        timeline
+      </a>
     </nav>
     <Fragment set:html={views.talks} />
     <section class="timeline" aria-label="timeline">

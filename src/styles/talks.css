@@ -518,7 +518,7 @@
       top: 100%;
       width: auto;
       margin-top: 8px;
-      /* biome-ignore lint/complexity/noImportantStyles: beats every .west / .up offset at once. */
+      /* beats every .west / .up offset at once. */
       translate: none !important;
     }
   }

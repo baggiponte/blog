@@ -1,0 +1,52 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "options": {
+    "typeAware": true,
+    "reportUnusedDisableDirectives": "error"
+  },
+  "rules": {
+    "typescript/no-floating-promises": [
+      "error",
+      {
+        "allowForKnownSafeCalls": [{ "from": "package", "name": ["test", "describe", "it"], "package": "node:test" }]
+      }
+    ],
+    "typescript/no-misused-promises": "error",
+    "typescript/switch-exhaustiveness-check": "error",
+    "typescript/require-await": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/consistent-type-definitions": ["error", "interface"],
+    "typescript/array-type": ["error", { "default": "array" }],
+    "curly": "error",
+    "eqeqeq": "error",
+    "no-await-in-loop": "off",
+    "no-param-reassign": "error",
+    "no-nested-ternary": "error",
+    "no-else-return": "error",
+    "unicorn/prefer-node-protocol": "error",
+    "unicorn/prefer-at": "error",
+    "unicorn/prefer-number-properties": "error",
+    "no-console": ["error", { "allow": ["error", "warn", "log"] }],
+    "oxc/no-accumulating-spread": "error",
+    "oxc/no-barrel-file": "error",
+    "import/extensions": ["error", "ignorePackages"],
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }]
+  },
+  "overrides": [
+    {
+      "files": ["**/*.astro"],
+      "rules": {
+        "import/no-unassigned-import": ["error", { "allow": ["**/*.css", "**/scripts/*.ts"] }]
+      }
+    }
+  ],
+  "ignorePatterns": ["dist", ".astro", ".cloudflare", ".wrangler", "decks", "public", "docs", "node_modules"]
+}

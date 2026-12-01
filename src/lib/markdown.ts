@@ -1,5 +1,6 @@
 import { unified } from "@astrojs/markdown-remark";
 import type { AstroUserConfig } from "astro";
+
 import { remarkCard } from "../plugins/card/remark-card.ts";
 import { codeFigure } from "./code-figure.ts";
 import { codeThemes } from "./code-themes.ts";

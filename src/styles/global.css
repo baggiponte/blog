@@ -43,7 +43,7 @@ a {
   border-radius: 4px;
 }
 [hidden] {
-  /* biome-ignore lint/complexity/noImportantStyles: `hidden` must win over any class that sets display */
+  /* `hidden` must win over any class that sets display */
   display: none !important;
 }
 .wrap {
@@ -637,7 +637,7 @@ figure.code pre {
   margin: 0;
   padding: 16px 18px;
   overflow-x: auto;
-  /* biome-ignore lint/complexity/noImportantStyles: Shiki sets the background inline */
+  /* Shiki sets the background inline */
   background: transparent !important;
   font: 13.5px / 1.7 var(--mono);
   scrollbar-width: thin;
@@ -869,9 +869,8 @@ footer {
   *,
   *::before,
   *::after {
-    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override every animation */
+    /* reduced motion must override every animation and transition */
     animation: none !important;
-    /* biome-ignore lint/complexity/noImportantStyles: as above */
     transition: none !important;
   }
 }

@@ -32,7 +32,7 @@ test("a quote whose words were edited away is missing", () => {
 test("a file with a bad entry or a repeated id is refused, saying where", () => {
   assert.equal(parseSuggestions({ suggestions: [suggestion({})] }).length, 1);
   assert.throws(
-    () => parseSuggestions({ suggestions: [suggestion({ kind: "vibes" as Suggestion["kind"] })] }),
+    () => parseSuggestions({ suggestions: [{ ...suggestion({}), kind: "vibes" }] }),
     /suggestions\.0\.kind/,
   );
   assert.throws(() => parseSuggestions({ suggestions: [suggestion({}), suggestion({})] }), /same id/);

@@ -111,6 +111,7 @@ function renderTimeline({ talks, editions }: Catalog): Html {
 
 // Where the "online" pill sits on the map, in map units: the empty Atlantic corner.
 const onlinePill: [number, number] = [110, 50];
+const percent = (value: number, of: number): string => `${((value / of) * 100).toFixed(2)}%`;
 
 // Every city on a dot map of Europe, plus the same editions listed by city.
 // A city lists the talks given there; data-talk on each row lets a talk light up every city it went to.
@@ -118,10 +119,9 @@ function renderMap({ editions, cities }: Catalog, land: string): Html {
   const byCity = Map.groupBy(editions, edition => edition.venue.city);
   const ofCity = (city: string): Edition[] => byCity.get(city) ?? [];
   // Busiest city first, online last.
-  const order = [...byCity.keys()].sort(
+  const order = [...byCity.keys()].toSorted(
     (a, b) => Number(a === "online") - Number(b === "online") || ofCity(b).length - ofCity(a).length,
   );
-  const percent = (value: number, of: number): string => `${((value / of) * 100).toFixed(2)}%`;
 
   const marks = order.map(city => {
     const given = ofCity(city);

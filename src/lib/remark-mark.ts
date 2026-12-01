@@ -20,7 +20,7 @@ export function remarkMark(): (tree: Root) => void {
   return tree => {
     visit(tree, "text", (node, index, parent) => {
       if (parent === undefined || index === undefined) {
-        return;
+        return undefined;
       }
       const parts: PhrasingContent[] = [];
       let last = 0;
@@ -33,7 +33,7 @@ export function remarkMark(): (tree: Root) => void {
         last = match.index + whole.length;
       }
       if (parts.length === 0) {
-        return;
+        return undefined;
       }
       if (last < node.value.length) {
         parts.push({ type: "text", value: node.value.slice(last) });

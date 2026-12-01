@@ -21,9 +21,10 @@ type Show = (mark: HTMLElement | null) => void;
 
 // Hovering or focusing a mark previews it, a click or tap keeps it, Escape clears it.
 // linger (ms) delays the fall back when the pointer moves onto bare space inside the section.
+const markOf = (event: Event) => targetOf(event)?.closest<HTMLElement>("[data-talk], [data-city]") ?? null;
+const key = (mark: HTMLElement | null) => mark && (mark.dataset.talk ?? `city ${mark.dataset.city}`);
+
 const highlight = (section: HTMLElement, show: Show, { linger = 0 } = {}) => {
-  const markOf = (event: Event) => targetOf(event)?.closest<HTMLElement>("[data-talk], [data-city]") ?? null;
-  const key = (mark: HTMLElement | null) => mark && (mark.dataset.talk ?? `city ${mark.dataset.city}`);
   let pinned: HTMLElement | null = null;
   let fallback: ReturnType<typeof setTimeout> | undefined;
   const preview = (event: Event) => show(markOf(event) ?? pinned);

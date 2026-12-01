@@ -2,6 +2,7 @@
 // the others and decks/, then resolved, so the views (views.ts) get plain data and never look anything up.
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+
 import { z } from "zod";
 
 import { slugify } from "../lib/slugs.ts";
@@ -63,12 +64,17 @@ function check<T>(file: string, schema: z.ZodType<T>, data: unknown): T {
 
 const byDate = (a: { date: string }, b: { date: string }): number => b.date.localeCompare(a.date);
 // Sorting keeps a list non-empty, which TypeScript can't follow through toSorted.
-const newestFirst = <T extends { date: string }>(items: readonly [T, ...T[]]): [T, ...T[]] =>
-  items.toSorted(byDate) as [T, ...T[]];
+function newestFirst<T extends { date: string }>(items: readonly [T, ...T[]]): [T, ...T[]] {
+  const [first, ...rest] = items.toSorted(byDate);
+  if (first === undefined) {
+    throw new Error("unreachable: sorting a non-empty list cannot make it empty");
+  }
+  return [first, ...rest];
+}
 
 // Each field of a venue comes from the longest name prefix in venues.json that sets it.
 function venueResolver(venues: Venues, cities: Cities): (name: string) => Venue {
-  const byLength = Object.entries(venues).sort(([a], [b]) => b.length - a.length);
+  const byLength = Object.entries(venues).toSorted(([a], [b]) => b.length - a.length);
   const lookup = (name: string, field: "city" | "logo"): string | undefined =>
     byLength.find(([prefix, entry]) => name.startsWith(prefix) && entry[field])?.[1][field];
   return name => {

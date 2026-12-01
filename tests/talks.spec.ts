@@ -63,7 +63,7 @@ test("map shows a city's talks and lights up every city a talk went to", async (
   const editions = page.locator(`.map li[data-talk="${talk}"]`);
   await expect(page.locator(".map li.on")).toHaveCount(await editions.count());
   // Every city the talk went to lights up, and no other.
-  const cities = new Set(await editions.evaluateAll(rows => rows.map(row => row.getAttribute("data-city"))));
+  const cities = new Set(await editions.evaluateAll(rows => rows.map(item => item.getAttribute("data-city"))));
   await expect(page.locator(".place.on")).toHaveCount(cities.size);
   await expect(page.locator(".timeline")).toBeHidden();
 });

@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+
 import { parseFrontmatter } from "@astrojs/markdown-remark";
 import type { z } from "astro/zod";
 
@@ -69,7 +70,7 @@ export async function createDraftBundle(blogDir: string, dir: string, markdown: 
   try {
     await mkdir(bundle);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "EEXIST") {
+    if (error instanceof Error && "code" in error && error.code === "EEXIST") {
       throw new Error(`${bundle} already exists`, { cause: error });
     }
     throw error;

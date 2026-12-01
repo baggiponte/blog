@@ -8,7 +8,7 @@ export async function listDecks(root: string): Promise<string[]> {
   return entries
     .filter(entry => entry.isDirectory())
     .map(entry => entry.name)
-    .sort();
+    .toSorted();
 }
 
 export const deckEntry = (root: string, slug: string): string => resolve(root, "decks", slug, "slides.md");
