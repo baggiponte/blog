@@ -1,22 +1,21 @@
 # Run with prek (`uvx --from prek==0.5.7 prek install`); CI runs the zizmor hook too.
+# Fast hygiene and in-place autofix hooks run on `pre-commit`; project-wide lint, typecheck, and unit tests run on `pre-push`.
+minimum_prek_version: "0.5.7"
+default_install_hook_types: [pre-commit, pre-push]
 repos:
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
     rev: v1.32.0
     hooks:
       - id: zizmor
         args: [--no-progress, --persona, pedantic, --no-ignores]
+        stages: [pre-commit]
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.30.1
     hooks:
       - id: gitleaks
+        stages: [pre-commit]
   - repo: local
     hooks:
-      # Lints staged JS/TS and Astro/Vue `<script>` blocks with oxlint (`--type-aware`, see .oxlintrc.json).
-      - id: oxlint
-        name: oxlint
-        entry: pnpm exec oxlint --type-aware --deny-warnings --no-error-on-unmatched-pattern
-        language: system
-        types_or: [javascript, ts, astro, vue]
       # Formats staged code, `.astro`, CSS, JSON, YAML, and hand-written Markdown with oxfmt (see .oxfmtrc.jsonc).
       # `.oxfmtrc.jsonc` ignores `decks/`, `public/`, `docs/`, and marimo-exported notebook Markdown
       # (`content/blog/<slug>/<notebook>.md`); `just marimo-export` writes those.
@@ -25,9 +24,34 @@ repos:
         entry: pnpm exec oxfmt --write --no-error-on-unmatched-pattern
         language: system
         types_or: [javascript, ts, astro, json, css, yaml, markdown]
+        stages: [pre-commit]
       - id: marimo-export-notebooks
         name: Export marimo notebooks to markdown
         language: system
         files: ^content/blog/[^/]+/[^/]+\.py$
         pass_filenames: true
         entry: just marimo-export
+        stages: [pre-commit]
+      # Lints JS/TS and Astro/Vue `<script>` blocks with oxlint (`--type-aware`, see .oxlintrc.json).
+      # Runs `astro sync` first so `.astro/types` is present on a fresh checkout.
+      - id: oxlint
+        name: oxlint
+        entry: sh -c 'pnpm exec astro sync && pnpm exec oxlint --type-aware --deny-warnings'
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: typecheck
+        name: typecheck
+        entry: pnpm typecheck
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: test-unit
+        name: test-unit
+        entry: pnpm test:unit
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
