@@ -5,17 +5,17 @@ marimo := "0.25.2"
 
 set quiet
 
-# Create a draft post from its title (`just new my first post`) and open it in the editor
+# Create a draft post from its title (`just new my first post`)
 [positional-arguments]
 new +title:
     just _draft post "$@"
 
-# Create a draft tidbits entry from its title and open it in the editor
+# Create a draft tidbits entry from its title
 [positional-arguments]
 tidbit +title:
     just _draft tidbits "$@"
 
-# Write a hand-written draft like the editor's "new post" button, then start astro dev on it at /editor/
+# Write a hand-written draft bundle and print its index.md path
 [positional-arguments]
 [private]
 _draft format +title:
@@ -23,8 +23,7 @@ _draft format +title:
     set -euo pipefail
 
     dir=$(node scripts/new-post.ts "$@")
-    echo "content/blog/$dir/index.md is ready; opening /editor/#$dir"
-    pnpm dev --open "/editor/#$dir"
+    echo "content/blog/$dir/index.md is ready"
 
 # Create a draft notebook post (`just notebook analysis my title`) and open it in marimo, which writes the PEP 723 header
 [positional-arguments]
