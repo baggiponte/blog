@@ -2,10 +2,10 @@ import { z } from "astro/zod";
 
 // A post's index.md frontmatter. Drafts only show in `astro dev`, so the rules readers would notice (a lowercase
 // title, a description) apply once a post is published: a half-written draft never stops the dev server.
-// Plain posts and short tidbits; the editor's "new post" form offers the same two.
+// Plain posts and short tidbits.
 export const formatSchema = z.enum(["post", "tidbits"]);
 
-// The content collection (src/content.config.ts) and the editor check the same schema.
+// The content collection (src/content.config.ts) and scripts/new-post.ts check the same schema.
 export const postSchema = z
   .object({
     title: z.string().min(1),

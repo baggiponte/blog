@@ -43,7 +43,7 @@ export function facesFor(faces: readonly Face[], subsets: readonly string[]): Fa
   return faces.filter(face => subsets.includes(face.subset));
 }
 
-// Astro's font provider for a Fontsource package already installed for the slides theme and the editor: the files come
+// Astro's font provider for a Fontsource package already installed for the slides theme: the files come
 // from node_modules, so the build fetches nothing. Unlike the built-in `local` provider, each face keeps its subset,
 // so <Font preload> can preload the latin files only. (The built-in `npm` provider downloads the same files from
 // jsDelivr during the build.)

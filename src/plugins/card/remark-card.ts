@@ -15,8 +15,8 @@ import { type Card, cardSchema, imageSize, type LinkCard, type MediaCard } from 
 //   site: julia evans                # links only: the host when left out
 //   ```
 //
-// The fields are checked by src/plugins/card/card.ts: a typo stops the build instead of rendering a broken card, and the editor refuses to save it (src/plugins/editor/post.ts). Where nothing renders the block
-// (the editor, "copy page", GitHub) it reads as YAML.
+// The fields are checked by src/plugins/card/card.ts: a typo stops the build instead of rendering a broken card.
+// Where nothing renders the block ("copy page", GitHub) it reads as YAML.
 export interface Part {
   type: "cardPart";
   data: { hName: string; hProperties?: Record<string, string | string[]> };
@@ -55,30 +55,6 @@ export function parseCard(yaml: string, where: string): Card {
     throw new Error(`${where}: ${issues.join("; ")}`);
   }
   return result.data;
-}
-
-// Every ```card block in a post's Markdown, with the line its fence opens on, for checks that don't render the
-// post (the editor's save). Fences are found the way CommonMark opens them: up to three spaces, then ``` or ~~~, and
-// every fenced block is skipped whole, so a card block quoted inside another fence is an example, not a card.
-export function cardBlocks(markdown: string): { yaml: string; line: number }[] {
-  const blocks: { yaml: string; line: number }[] = [];
-  const lines = markdown.split("\n");
-  for (let i = 0; i < lines.length; i++) {
-    const open = /^ {0,3}(`{3,}|~{3,})\s*([^\s{`]*)/.exec(lines[i] ?? "");
-    if (open === null) {
-      continue;
-    }
-    const fence = open[1] ?? "```";
-    const end = lines.findIndex(
-      (line, j) => j > i && line.trim().startsWith(fence) && line.trim().replaceAll(fence[0] ?? "`", "") === "",
-    );
-    const close = end === -1 ? lines.length : end;
-    if (open[2] === "card") {
-      blocks.push({ yaml: lines.slice(i + 1, close).join("\n"), line: i + 1 });
-    }
-    i = close;
-  }
-  return blocks;
 }
 
 // The image stays a Markdown image, collected and resized by Astro after this plugin runs, at twice its size on
