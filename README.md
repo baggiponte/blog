@@ -40,14 +40,26 @@ pnpm test        # browser tests against the production build in dist/
 
 ## Checks
 
-Install local hooks with `uvx --from prek==0.5.7 prek install`: Zizmor audits
-workflows, Gitleaks scans staged changes, `oxlint` (`--type-aware`, see
-`.oxlintrc.json`) lints JS/TS and `.astro` `<script>` blocks, and `oxfmt` (see
-`.oxfmtrc.jsonc`) formats code, `.astro`, CSS, JSON, YAML, and hand-written
-Markdown (marimo-exported notebook Markdown is excluded). `tsc`
-checks every `.ts` file with Astro's strictest preset; it can't read `.astro`
-files until TypeScript 7.1, so their frontmatter only wires up `.ts` modules.
-Unit tests sit next to the code as `src/**/*.test.ts` (`pnpm test:unit`);
+Install local hooks with `uvx --from prek==0.5.7 prek install`, which installs
+both `pre-commit` and `pre-push` stages:
+
+- `pre-commit` stays fast with hygiene and in-place autofixes: Zizmor audits
+  workflows, Gitleaks scans staged changes, `oxfmt` (see `.oxfmtrc.jsonc`)
+  formats staged code, `.astro`, CSS, JSON, YAML, and hand-written Markdown in
+  place (marimo-exported notebook Markdown is excluded), and
+  `marimo-export-notebooks` re-exports modified marimo notebooks under
+  `content/blog/`.
+- `pre-push` runs project-wide validation: `oxlint` (`--type-aware`, after
+  `astro sync`, see `.oxlintrc.json`) lints JS/TS and `.astro` `<script>`
+  blocks, `typecheck` (`pnpm typecheck`) runs `astro sync && tsc`, and
+  `test-unit` runs `pnpm test:unit`.
+
+Run either stage manually with `uvx --from prek==0.5.7 prek run --stage pre-commit --all-files`
+or `uvx --from prek==0.5.7 prek run --stage pre-push --all-files`.
+
+`tsc` checks every `.ts` file with Astro's strictest preset; it can't read
+`.astro` files until TypeScript 7.1, so their frontmatter only wires up `.ts`
+modules. Unit tests sit next to the code as `src/**/*.test.ts` (`pnpm test:unit`);
 browser tests are in `tests/`. CI runs Zizmor, the notebook export check,
 `oxlint` and `oxfmt`, `tsc`, the unit tests, the production build and the
 browser tests on PRs, with read-only permissions; `main` is checked by Workers
