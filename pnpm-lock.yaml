@@ -172,6 +172,9 @@ importers:
 
   .:
     devDependencies:
+      '@astrojs/compiler-rs':
+        specifier: 0.5.3
+        version: 0.5.3
       '@astrojs/markdown-remark':
         specifier: 7.3.2
         version: 7.3.2(supports-color@10.2.2)

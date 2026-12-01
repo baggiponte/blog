@@ -17,14 +17,14 @@ repos:
         entry: pnpm exec oxlint --type-aware --deny-warnings --no-error-on-unmatched-pattern
         language: system
         types_or: [javascript, ts, astro, vue]
-      # Formats staged code, CSS, JSON, YAML, and hand-written Markdown with oxfmt (see .oxfmtrc.jsonc).
-      # `.oxfmtrc.jsonc` ignores `.astro`, `decks/`, `public/`, `docs/`, and marimo-exported notebook Markdown
+      # Formats staged code, `.astro`, CSS, JSON, YAML, and hand-written Markdown with oxfmt (see .oxfmtrc.jsonc).
+      # `.oxfmtrc.jsonc` ignores `decks/`, `public/`, `docs/`, and marimo-exported notebook Markdown
       # (`content/blog/<slug>/<notebook>.md`); `just marimo-export` writes those.
       - id: oxfmt
         name: oxfmt
         entry: pnpm exec oxfmt --write --no-error-on-unmatched-pattern
         language: system
-        types_or: [javascript, ts, json, css, yaml, markdown]
+        types_or: [javascript, ts, astro, json, css, yaml, markdown]
       - id: marimo-export-notebooks
         name: Export marimo notebooks to markdown
         language: system

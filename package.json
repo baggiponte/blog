@@ -17,6 +17,7 @@
     "format": "oxfmt --write ."
   },
   "devDependencies": {
+    "@astrojs/compiler-rs": "0.5.3",
     "@astrojs/markdown-remark": "7.3.2",
     "@astrojs/rss": "4.0.19",
     "@astrojs/sitemap": "3.7.4",

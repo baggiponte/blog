@@ -43,8 +43,8 @@ pnpm test        # browser tests against the production build in dist/
 Install local hooks with `uvx --from prek==0.5.7 prek install`: Zizmor audits
 workflows, Gitleaks scans staged changes, `oxlint` (`--type-aware`, see
 `.oxlintrc.json`) lints JS/TS and `.astro` `<script>` blocks, and `oxfmt` (see
-`.oxfmtrc.jsonc`) formats code, CSS, JSON, YAML, and hand-written Markdown
-(`.astro` templates and marimo-exported notebook Markdown are excluded). `tsc`
+`.oxfmtrc.jsonc`) formats code, `.astro`, CSS, JSON, YAML, and hand-written
+Markdown (marimo-exported notebook Markdown is excluded). `tsc`
 checks every `.ts` file with Astro's strictest preset; it can't read `.astro`
 files until TypeScript 7.1, so their frontmatter only wires up `.ts` modules.
 Unit tests sit next to the code as `src/**/*.test.ts` (`pnpm test:unit`);
