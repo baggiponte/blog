@@ -10,6 +10,11 @@
 
 - Put each feature the blog adds on top of Astro in its own `src/plugins/<name>/` folder, with its tests and styles.
 
+# Design
+
+- Colours, fonts and code themes live in `packages/design/tokens.json`, published as `@baggiponte/design` for the editor and brag. After editing it, run `node packages/design/src/build.ts` and commit the regenerated `tokens.css`; bump the package version when other repos should get the change.
+- Never hard-code a palette colour or font outside `packages/design/`.
+
 # Drafting editor
 
 - The drafting and proofreading UI lives in the standalone `baggiponte/editor` repository, not in this repo. It edits hand-written bundles only and guards marimo notebook posts.
