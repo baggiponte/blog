@@ -1,0 +1,50 @@
+# Publishes @baggiponte/design to npm when main gets a version of packages/design that npm doesn't have yet.
+# npm trusts this workflow through OIDC (trusted publishing), so there is no token to store or rotate.
+name: Publish design tokens
+
+on:
+  push:
+    branches: ["main"]
+    paths: ["packages/design/package.json"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+    working-directory: packages/design
+
+jobs:
+  publish:
+    name: Publish @baggiponte/design
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing exchanges this OIDC token for a one-time publish token
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          registry-url: https://registry.npmjs.org
+      - name: Check the tokens are built
+        run: node --test src/css.test.ts
+      - name: Publish unless npm already has this version
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          if npm view "@baggiponte/design@${version}" version >/dev/null 2>&1; then
+            echo "@baggiponte/design@${version} is already on npm"
+          else
+            npm publish --access public
+          fi
