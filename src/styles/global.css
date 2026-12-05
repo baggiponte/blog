@@ -840,15 +840,8 @@ footer {
     border-inline: 0;
   }
 }
-/* the narrowest phones (≤360px) shave the tabs a little more so the row still fits */
+/* the narrowest phones (≤360px) shave the row so its four tabs, search and toggle still fit */
 @media (max-width: 360px) {
-  .tab {
-    padding-inline: 5px;
-    font-size: 14px;
-  }
-}
-/* 280px screens (a folded Galaxy Fold): tighter still, or the row runs 19px past the edge */
-@media (max-width: 300px) {
   .bar {
     gap: 0;
   }
@@ -861,8 +854,14 @@ footer {
   }
   .search,
   .theme-toggle {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
+  }
+}
+/* 280px screens (a folded Galaxy Fold): four tabs don't fit, so "writing" goes; the name links home too */
+@media (max-width: 300px) {
+  .tab[href="/"] {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
