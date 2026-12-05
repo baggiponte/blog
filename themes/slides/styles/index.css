@@ -1,7 +1,7 @@
 /* The blog's look on a 980×552 slide: Slidev loads this for every deck on the theme. */
 @import "@fontsource-variable/bricolage-grotesque";
 @import "@fontsource-variable/instrument-sans";
-@import "../../../src/styles/tokens.css";
+@import "@baggiponte/design/tokens.css";
 
 :root {
   --slidev-theme-primary: var(--accent);
