@@ -274,6 +274,15 @@ importers:
         specifier: workspace:*
         version: link:../design
 
+  workers/redirects:
+    devDependencies:
+      cf:
+        specifier: 1.0.0-beta.18
+        version: 1.0.0-beta.18(@types/node@24.19.2)
+      wrangler:
+        specifier: 4.152.0
+        version: 4.152.0(@types/node@24.19.2)
+
 packages:
 
   '@antfu/install-pkg@1.1.0':

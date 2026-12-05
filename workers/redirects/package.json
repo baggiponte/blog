@@ -1,0 +1,13 @@
+{
+  "name": "redirects",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "cf deploy --dry-run",
+    "deploy": "cf deploy"
+  },
+  "devDependencies": {
+    "cf": "1.0.0-beta.18",
+    "wrangler": "4.152.0"
+  }
+}

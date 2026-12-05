@@ -1,6 +1,8 @@
-# The site is the root project; the design tokens and the slides theme live in packages/.
+# The site is the root project; the design tokens and the slides theme live in packages/, and the Worker that
+# redirects the old subdomains in workers/.
 packages:
   - packages/*
+  - workers/*
 
 allowBuilds:
   esbuild: true
