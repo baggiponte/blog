@@ -184,6 +184,9 @@ importers:
       '@astrojs/sitemap':
         specifier: 3.7.4
         version: 3.7.4
+      '@baggiponte/design':
+        specifier: workspace:*
+        version: link:packages/design
       '@fontsource-variable/bricolage-grotesque':
         specifier: 5.3.0
         version: 5.3.0
@@ -241,6 +244,9 @@ importers:
       sharp:
         specifier: 0.35.5
         version: 0.35.5(@types/node@24.19.2)
+      shiki:
+        specifier: 4.6.0
+        version: 4.6.0
       topojson-client:
         specifier: 3.1.0
         version: 3.1.0
@@ -259,6 +265,23 @@ importers:
       zod:
         specifier: 4.6.7
         version: 4.6.7
+
+  packages/design: {}
+
+  packages/slides:
+    dependencies:
+      '@baggiponte/design':
+        specifier: workspace:*
+        version: link:../design
+
+  workers/redirects:
+    devDependencies:
+      cf:
+        specifier: 1.0.0-beta.18
+        version: 1.0.0-beta.18(@types/node@24.19.2)
+      wrangler:
+        specifier: 4.152.0
+        version: 4.152.0(@types/node@24.19.2)
 
 packages:
 

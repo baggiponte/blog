@@ -1,5 +1,4 @@
-/* wink refined: ivory paper, one pastel-warm accent, chunky display type, thin rules.
-   The colours and fonts the blog and the slides theme (themes/slides) share; change them here and both follow. */
+/* Generated from tokens.json by `node src/build.ts`: edit the JSON, not this file. */
 :root {
   --paper: #fdf9ee;
   --ink: #1c1a14;
@@ -18,7 +17,6 @@
   color-scheme: light;
 }
 
-/* The site sets data-theme="dark" on <html>; Slidev adds the dark class instead. */
 :root[data-theme="dark"],
 :root.dark {
   --paper: #13120d;
