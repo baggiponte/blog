@@ -12,7 +12,7 @@
 
 # Design
 
-- Colours, fonts and code themes live in `packages/design/tokens.json`, published as `@baggiponte/design` for the editor and brag. After editing it, run `node packages/design/src/build.ts` and commit the regenerated `tokens.css`; bump the package version when other repos should get the change.
+- Colours, fonts and code themes live in `packages/design/tokens.json`, published as `@baggiponte/design` for the editor and brag. After editing it, run `node packages/design/src/build.ts` and commit the regenerated `tokens.css`; bump the package version when other repos should get the change: merging the bump to main publishes it to npm.
 - Never hard-code a palette colour or font outside `packages/design/`.
 
 # Drafting editor
