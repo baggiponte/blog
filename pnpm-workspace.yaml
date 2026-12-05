@@ -1,4 +1,4 @@
-# The site is the root project; shared packages (the design tokens) live in packages/.
+# The site is the root project; the design tokens and the slides theme live in packages/.
 packages:
   - packages/*
 

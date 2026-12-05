@@ -25,7 +25,7 @@
 
 - Add talks and editions in `content/talks/talks.json`; deck links are `/talks/<slug>/`.
 - Keep Slidev decks in `decks/` as imported, apart from build fixes; don't move old decks onto the slides theme unless asked.
-- Start new decks with `just talk <slug>` so they use `themes/slides/`; put shared colours and fonts in `packages/design/tokens.json`, not in the theme.
+- Start new decks with `just talk <slug>` so they use `packages/slides/`; put shared colours and fonts in `packages/design/tokens.json`, not in the theme.
 
 # Code
 

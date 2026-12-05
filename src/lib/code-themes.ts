@@ -1,8 +1,8 @@
 import tokens from "@baggiponte/design/tokens.json" with { type: "json" };
 import { type BundledTheme, bundledThemes } from "shiki";
 
-// The Shiki themes for code, from the design tokens: posts (markdown.ts) and the slides theme
-// (themes/slides/setup/shiki.ts) both use them. The JSON holds plain strings, so a name Shiki doesn't ship fails here.
+// The Shiki themes for posts' code blocks, from the design tokens (the slides theme reads the same ones). The JSON
+// holds plain strings, so a name Shiki doesn't ship fails here.
 const isShikiTheme = (name: string): name is BundledTheme => Object.hasOwn(bundledThemes, name);
 
 function shikiTheme(name: string): BundledTheme {

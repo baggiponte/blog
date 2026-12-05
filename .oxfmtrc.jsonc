@@ -32,7 +32,7 @@
     "decks/**",
     "public/**",
     "docs/**",
-    "themes/**/slides.md",
+    "packages/slides/**/slides.md",
     "pnpm-lock.yaml",
     "content/blog/**/*.md",
     "!content/blog/*/index.md",
