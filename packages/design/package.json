@@ -1,0 +1,22 @@
+{
+  "name": "@baggiponte/design",
+  "version": "0.1.0",
+  "description": "The colours, fonts and code themes of baggiponte.com, as CSS variables and as JSON",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/baggiponte/blog.git",
+    "directory": "packages/design"
+  },
+  "files": [
+    "tokens.css",
+    "tokens.json"
+  ],
+  "type": "module",
+  "exports": {
+    "./tokens.css": "./tokens.css",
+    "./tokens.json": "./tokens.json"
+  },
+  "scripts": {
+    "build": "node src/build.ts"
+  }
+}

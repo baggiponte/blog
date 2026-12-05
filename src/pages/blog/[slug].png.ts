@@ -1,14 +1,14 @@
+import tokens from "@baggiponte/design/tokens.json" with { type: "json" };
 import type { APIRoute, InferGetStaticPropsType } from "astro";
 
 import { getPostPaths } from "../../lib/posts.ts";
-import { displayFonts, lightPalette, renderPreview } from "../../plugins/preview/preview.ts";
-
-import tokens from "../../styles/tokens.css?raw";
+import { displayFonts, renderPreview } from "../../plugins/preview/preview.ts";
 
 export const getStaticPaths = getPostPaths;
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
-const palette = lightPalette(tokens);
+// The light theme's colours, so the previews follow when the site's palette changes.
+const palette = tokens.color.light;
 const fonts = await displayFonts();
 
 export const GET: APIRoute<Props> = async ({ props }) =>

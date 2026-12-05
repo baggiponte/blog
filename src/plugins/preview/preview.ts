@@ -16,19 +16,6 @@ export interface Palette {
   accent: string;
 }
 
-// The light theme's colours from src/styles/tokens.css, so the previews follow when the site's palette changes.
-export function lightPalette(css: string): Palette {
-  const root = /:root\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
-  const token = (name: string): string => {
-    const value = new RegExp(`--${name}:\\s*([^;]+);`).exec(root)?.[1]?.trim();
-    if (value === undefined) {
-      throw new Error(`tokens.css has no --${name} in its first :root block`);
-    }
-    return value;
-  };
-  return { paper: token("paper"), ink: token("ink"), accent: token("accent") };
-}
-
 // Long titles step down so they still fit in three lines or so; the post page's h1 uses the same weight and tracking.
 export function titleSize(title: string): number {
   if (title.length <= 30) {

@@ -1,10 +1,13 @@
 {
-  "name": "slidev-theme-baggiponte",
+  "name": "@baggiponte/slides",
   "private": true,
   "description": "The blog's palette, type and code blocks for Slidev decks",
   "keywords": [
     "slidev-theme"
   ],
+  "dependencies": {
+    "@baggiponte/design": "workspace:*"
+  },
   "engines": {
     "slidev": ">=53.0.0"
   },

@@ -49,7 +49,7 @@ talk slug:
     mkdir -p "$dir"
     {
       echo "---"
-      echo "theme: ../../themes/slides"
+      echo "theme: ../../packages/slides"
       echo "layout: cover"
       echo "title: \"{{ replace(slug, '-', ' ') }}\""
       echo "event: \"\""

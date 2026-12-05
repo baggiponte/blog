@@ -12,9 +12,11 @@ interface Props {
   description?: string;
   // A link preview image for this page, as a path on the site.
   image?: string;
+  // The page's language when it isn't English, like the Italian tools.
+  lang?: string;
 }
 
-const { title, description = site.description, image } = Astro.props;
+const { title, description = site.description, image, lang = "en" } = Astro.props;
 const pageTitle = title ? `${title} · ${site.title}` : site.title;
 const path = Astro.url.pathname;
 // The nav tab for the current section: "writing" covers the home page and every post.
@@ -23,7 +25,7 @@ const active = (href: string): boolean =>
 ---
 
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang={lang} data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

@@ -2,8 +2,8 @@
 /dist/
 /.astro/
 /node_modules/
-/.cloudflare/
-/.wrangler/
+.cloudflare/
+.wrangler/
 # Slidev's per-deck caches and the browser tests' output
 node_modules/
 /playwright-report/

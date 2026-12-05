@@ -1,0 +1,30 @@
+---
+import Base from "../../layouts/Base.astro";
+
+import "../../plugins/tools/tools.css";
+import { tools } from "../../plugins/tools/catalog.ts";
+---
+
+<Base title="tools" description="small tools that run in your browser: nothing to install, nothing leaves the page.">
+  <div class="hub">
+    <h1>
+      tools<i>.</i>
+    </h1>
+    <p>
+      small things i made because i needed them. they run in your browser: nothing to install, and nothing you type
+      leaves the page.
+    </p>
+    <ul class="tool-list">
+      {tools.map(tool => (
+        <li>
+          <a href={`/tools/${tool.slug}/`}>
+            <h2>
+              {tool.name} <span class="arr">→</span>
+            </h2>
+            <p>{tool.description}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>

@@ -27,6 +27,7 @@ export const site: Site = {
     { label: "writing", href: "/" },
     { label: "about", href: "/about/" },
     { label: "talks", href: "/talks/" },
+    { label: "tools", href: "/tools/" },
   ],
   links: [
     { label: "rss", href: "/rss.xml" },
