@@ -87,3 +87,7 @@ test("a file that isn't JSON fails with its name", async () => {
   await writeFile(join(root, "content/talks/cities.json"), '{ "Florence": { "at": [11.25, 43.77] }, }');
   await assert.rejects(loadCatalog(root, decks), /content\/talks\/cities.json: .*JSON/);
 });
+
+test("a talk title in capitals is refused, like a post's", () => {
+  assert.throws(() => parseCatalog({ ...files, talks: [{ ...talk, title: "Polars & Friends" }] }, decks), /lowercase/);
+});
