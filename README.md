@@ -21,7 +21,7 @@ Each line of text in a post is its own paragraph: write one paragraph per line a
 
 A ` ```card ` block becomes a link, song, podcast or video card: only `url` is required (the link determines the type and fallback metadata), and the build never fetches anything.
 
-Drafting and proofreading run in the standalone `baggiponte/moka` app. Ask Claude to proofread a post (`.claude/skills/proofread/SKILL.md`) and it writes gitignored `suggestions.json` next to `index.md` instead of editing the post, for inline review in `baggiponte/moka`.
+Drafting and proofreading run in the standalone `baggiponte/moka` app. Ask Claude to proofread a post and it writes gitignored `suggestions.json` next to `index.md` instead of editing the post, for inline review in `baggiponte/moka`; `scripts/check-suggestions.ts` checks the file.
 
 ## Marimo Notebook Posts
 

@@ -4,7 +4,7 @@
   "tabWidth": 2,
   "useTabs": false,
   "arrowParens": "avoid",
-  // Every line of a post is its own paragraph (AGENTS.md), so lines are never rewrapped.
+  // Every line of a post is its own paragraph (scripts/repo-rules.ts checks it), so lines are never rewrapped.
   "proseWrap": "preserve",
   // Keep `html` tagged templates and Markdown code fences verbatim so formatting never alters runtime strings or examples.
   "embeddedLanguageFormatting": "off",
