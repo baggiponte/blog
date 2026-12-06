@@ -4,13 +4,10 @@
   /* a quiet fill for controls and tiles, a stronger one for tracks and pressed states */
   --surface: color-mix(in srgb, var(--ink) 5%, transparent);
   --surface-2: color-mix(in srgb, var(--ink) 11%, transparent);
-  /* text on the accent */
-  --on-accent: #fffdf7;
   --ok: #2f8a5b;
   --shadow: 0 1px 2px rgba(28, 26, 20, 0.05), 0 10px 30px rgba(28, 26, 20, 0.06);
 }
 :root[data-theme="dark"] {
-  --on-accent: #1c1a14;
   --ok: #6fd39c;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.25);
 }
