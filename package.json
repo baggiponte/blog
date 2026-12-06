@@ -11,7 +11,7 @@
     "dev:slides-theme": "slidev packages/slides/example/slides.md",
     "preview": "pnpm build && astro preview",
     "test": "playwright test",
-    "test:unit": "node --test \"src/**/*.test.ts\" \"packages/*/src/**/*.test.ts\" \"workers/*/src/**/*.test.ts\"",
+    "test:unit": "node --test \"scripts/**/*.test.ts\" \"src/**/*.test.ts\" \"packages/*/src/**/*.test.ts\" \"workers/*/src/**/*.test.ts\"",
     "typecheck": "astro sync && tsc",
     "lint": "astro sync && oxlint --type-aware --deny-warnings && oxfmt --check .",
     "format": "oxfmt --write ."
