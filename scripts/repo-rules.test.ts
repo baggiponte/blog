@@ -110,7 +110,8 @@ test("colours and fonts come from @baggiponte/design, never copied", () => {
 });
 
 test("every oxlint-disable says why", () => {
-  const code = tracked.filter(file => /\.(ts|astro|js|mjs)$/.test(file) && file !== "scripts/repo-rules.ts");
+  // The rule's own files quote the directive as examples.
+  const code = tracked.filter(file => /\.(ts|astro|js|mjs)$/.test(file) && !file.startsWith("scripts/repo-rules."));
   assert.equal(report(code.flatMap(file => unexplainedDisables(file, read(file)))), "");
 });
 
