@@ -1,0 +1,44 @@
+# Checks the PR description against the visuals-first rules (scripts/pr-body.ts).
+# editor and brag call this workflow too, so the rules live in one place.
+name: Check PR description
+
+on:
+  pull_request:
+    branches: ["main"]
+    types: [opened, edited, reopened, synchronize]
+  workflow_call:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  description:
+    name: Check PR description
+    # Dependabot and Renovate write their own descriptions.
+    if: github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout the rules
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: baggiponte/blog
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/pr-body.ts
+            .node-version
+          sparse-checkout-cone-mode: false
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - name: Check the description
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node scripts/pr-body.ts
