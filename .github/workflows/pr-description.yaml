@@ -28,7 +28,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: baggiponte/blog
-          ref: main
+          # A blog PR is checked with its own rules; editor and brag use main's.
+          ref: ${{ github.repository == 'baggiponte/blog' && github.event.pull_request.head.sha || 'main' }}
           persist-credentials: false
           sparse-checkout: |
             scripts/pr-body.ts
