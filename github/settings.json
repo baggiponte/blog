@@ -1,0 +1,101 @@
+{
+  "$comment": "GitHub settings for Luca's repos. `just github-settings` lists drift; `just github-settings --apply` writes them (from the Mac: the cloud proxy refuses settings writes). blog requires signed commits, which GitHub can't keep when it rebases, so blog merges by squash; editor and brag are private on the free plan, so they get no rulesets.",
+  "baggiponte/blog": {
+    "repo": {
+      "allow_merge_commit": false,
+      "delete_branch_on_merge": true,
+      "allow_squash_merge": true,
+      "allow_rebase_merge": false
+    },
+    "rulesets": [
+      {
+        "name": "main branch",
+        "target": "branch",
+        "enforcement": "active",
+        "conditions": {
+          "ref_name": {
+            "exclude": [],
+            "include": ["~DEFAULT_BRANCH"]
+          }
+        },
+        "rules": [
+          {
+            "type": "deletion"
+          },
+          {
+            "type": "non_fast_forward"
+          },
+          {
+            "type": "required_signatures"
+          },
+          {
+            "type": "required_linear_history"
+          },
+          {
+            "type": "pull_request",
+            "parameters": {
+              "required_approving_review_count": 0,
+              "dismiss_stale_reviews_on_push": false,
+              "required_reviewers": [],
+              "require_code_owner_review": false,
+              "require_last_push_approval": false,
+              "required_review_thread_resolution": false,
+              "require_extra_approval_for_unattributed_changes": true,
+              "allowed_merge_methods": ["squash"]
+            }
+          },
+          {
+            "type": "required_status_checks",
+            "parameters": {
+              "strict_required_status_checks_policy": false,
+              "do_not_enforce_on_create": false,
+              "required_status_checks": [
+                {
+                  "context": "Audit workflows",
+                  "integration_id": 15368
+                },
+                {
+                  "context": "Check notebook exports",
+                  "integration_id": 15368
+                },
+                {
+                  "context": "Build site and dry-run deploy",
+                  "integration_id": 15368
+                },
+                {
+                  "context": "Check PR description",
+                  "integration_id": 15368
+                }
+              ]
+            }
+          }
+        ],
+        "bypass_actors": [
+          {
+            "actor_id": 5,
+            "actor_type": "RepositoryRole",
+            "bypass_mode": "always"
+          }
+        ]
+      }
+    ]
+  },
+  "baggiponte/editor": {
+    "repo": {
+      "allow_merge_commit": false,
+      "delete_branch_on_merge": true,
+      "allow_squash_merge": true,
+      "allow_rebase_merge": true
+    },
+    "rulesets": []
+  },
+  "baggiponte/brag": {
+    "repo": {
+      "allow_merge_commit": false,
+      "delete_branch_on_merge": true,
+      "allow_squash_merge": true,
+      "allow_rebase_merge": true
+    },
+    "rulesets": []
+  }
+}

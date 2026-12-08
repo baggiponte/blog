@@ -80,3 +80,8 @@ marimo-export *notebooks:
     for notebook in "${notebooks[@]}"; do
       uvx marimo=={{ marimo }} export md "$notebook" -o "${notebook%.py}.md" -f
     done
+
+# Compare GitHub settings of blog, editor and brag with github/settings.json; add --apply to write them (Mac only)
+[positional-arguments]
+github-settings *args:
+    node scripts/github-settings.ts "$@"

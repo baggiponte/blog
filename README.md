@@ -8,7 +8,7 @@ Production is the Cloudflare Worker `blog` on `baggiponte.com` and `www.baggipon
 | ---------------------------- | ------------------------------------------- |
 | Git repository               | `baggiponte/blog`, production branch `main` |
 | Build command                | `pnpm build`                                |
-| Deploy command               | `pnpm run deploy`                           |
+| Deploy command               | `pnpm run deploy:worker`                    |
 | Non-production branch builds | off (GitHub CI checks PRs)                  |
 
 `cf build` is not used directly because it detects Astro and expects the Cloudflare adapter, which a fully static site does not need. Roll back by restoring a previous Worker version in Cloudflare.
