@@ -32,6 +32,8 @@
     "decks/**",
     "public/**",
     "docs/**",
+    // Pinned by hash in evals/agent-text/PREREGISTRATION.md: formatting would change them.
+    "evals/agent-text/harness/**",
     "packages/slides/**/slides.md",
     "pnpm-lock.yaml",
     "content/blog/**/*.md",

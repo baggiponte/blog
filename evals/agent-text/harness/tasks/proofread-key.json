@@ -1,0 +1,12 @@
+[
+  {"bad": "The way I work with agents have changed dramatically", "good": "The way I work with agents has changed dramatically"},
+  {"bad": "my prompts got longer and more vaguer", "good": "my prompts got longer and vaguer"},
+  {"bad": "My first message were a 700-word voice note", "good": "My first message was a 700-word voice note"},
+  {"bad": "had the agent makes significant changes", "good": "had the agent make significant changes"},
+  {"bad": "the simpliest one being", "good": "the simplest one being"},
+  {"bad": "Everyone who know me knows", "good": "Everyone who knows me knows"},
+  {"bad": "They where hard to read", "good": "They were hard to read"},
+  {"bad": "Models have become enough smart not to get lost", "good": "Models have become smart enough not to get lost"},
+  {"bad": "the whole session need to be written to the cache again", "good": "the whole session needs to be written to the cache again"},
+  {"bad": "particulary novel or groundbreaking", "good": "particularly novel or groundbreaking"}
+]
