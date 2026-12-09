@@ -5,7 +5,7 @@ description: Proofread a blog post and leave the corrections as suggestions the 
 
 # proofread a post
 
-Write the corrections to `content/blog/<dir>/suggestions.json`, next to the post's `index.md`. Never edit `index.md` yourself: Luca accepts, edits or rejects each suggestion in the standalone `baggiponte/editor` app, which shows them on the text.
+Write the corrections to `content/blog/<dir>/suggestions.json`, next to the post's `index.md`. Never edit `index.md` yourself: Luca accepts, edits or rejects each suggestion in the standalone `baggiponte/moka` app, which shows them on the text.
 
 Only hand-written posts: skip bundles whose frontmatter has `notebook:`.
 
