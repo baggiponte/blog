@@ -17,7 +17,7 @@
 
 # Drafting editor
 
-- The drafting and proofreading UI lives in the standalone `baggiponte/editor` repository, not in this repo. It edits hand-written bundles only and guards marimo notebook posts.
+- The drafting and proofreading UI lives in the standalone `baggiponte/moka` repository, not in this repo. It edits hand-written bundles only and guards marimo notebook posts.
 
 # Marimo notebook posts
 

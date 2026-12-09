@@ -2,7 +2,7 @@ import { z } from "astro/zod";
 
 // Proofreading suggestions for a post: what a suggestion is, how it's read from suggestions.json, and how it finds
 // its place in index.md. Claude writes suggestions.json next to index.md (.claude/skills/proofread/SKILL.md) and
-// checks it with scripts/check-suggestions.ts; the standalone editor (baggiponte/editor) shows them inline.
+// checks it with scripts/check-suggestions.ts; the standalone editor (baggiponte/moka) shows them inline.
 
 // What kind of fix it is, so a reviewer can tell a typo from a matter of taste.
 export const kinds = ["typo", "grammar", "style", "clarity", "fact"] as const;

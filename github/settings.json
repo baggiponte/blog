@@ -80,7 +80,7 @@
       }
     ]
   },
-  "baggiponte/editor": {
+  "baggiponte/moka": {
     "repo": {
       "allow_merge_commit": false,
       "delete_branch_on_merge": true,
