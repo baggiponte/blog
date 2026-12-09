@@ -1,4 +1,4 @@
-// Compares the GitHub settings of Luca's repos with github/settings.json, and applies them with --apply.
+// Compares the GitHub settings of Luca's repos with scripts/github-settings.json, and applies them with --apply.
 // Reading works anywhere `gh` is signed in; writing needs the Mac, because the cloud proxy refuses it.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -78,7 +78,7 @@ function apply(slug: string, desired: RepoSettings, ids: Map<string, number>): v
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  const spec: Record<string, RepoSettings | string> = JSON.parse(readFileSync("github/settings.json", "utf8"));
+  const spec: Record<string, RepoSettings | string> = JSON.parse(readFileSync("scripts/github-settings.json", "utf8"));
   let drifted = false;
   for (const [slug, desired] of Object.entries(spec)) {
     if (typeof desired === "string") {
