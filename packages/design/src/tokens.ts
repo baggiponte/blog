@@ -10,6 +10,8 @@ export interface Colors {
   line: string;
   rule: string;
   accent: string;
+  /** Text and icons on an accent fill. */
+  "on-accent": string;
   mark: string;
   "code-bg": string;
   "code-line": string;
