@@ -23,7 +23,7 @@ export const postSchema = z
     if (post.draft) {
       return;
     }
-    // Titles are lowercase, like the rest of the site (AGENTS.md).
+    // Titles are lowercase, like the rest of the site (scripts/repo-rules.ts checks the others).
     if (post.title !== post.title.toLowerCase()) {
       context.addIssue({ code: "custom", path: ["title"], message: "titles are lowercase (drafts may wait)" });
     }

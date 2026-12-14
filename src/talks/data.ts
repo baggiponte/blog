@@ -28,7 +28,10 @@ const Edition = z.strictObject({
 });
 
 const Talk = z.strictObject({
-  title: z.string().min(1),
+  title: z
+    .string()
+    .min(1)
+    .refine(title => title === title.toLowerCase(), "titles are lowercase"),
   description: z.string().min(1),
   // A hands-on workshop rather than a talk: tagged as such in the talks view.
   workshop: z.literal(true).optional(),

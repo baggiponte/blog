@@ -1,0 +1,3 @@
+Add Obsidian-style callouts to blog posts. A blockquote whose first line is `[!note]`, `[!tip]` or `[!warning]` (any case, like Obsidian: `[!NOTE]` works too), optionally followed by a title on the same line, renders as a callout box: its heading is the title, or the type's name when there is none, and the rest of the quote is the body. Give the box the class `callout` plus the type as a second class (`callout note`). Any other `[!type]` stays a plain blockquote, and plain blockquotes don't change. Make it look good in light and dark mode.
+
+Work in this directory only, leave your changes uncommitted, and don't push anything.

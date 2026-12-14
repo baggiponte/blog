@@ -48,5 +48,15 @@
       }
     }
   ],
-  "ignorePatterns": ["dist", ".astro", ".cloudflare", ".wrangler", "decks", "public", "docs", "node_modules"]
+  "ignorePatterns": [
+    "dist",
+    ".astro",
+    ".cloudflare",
+    ".wrangler",
+    "decks",
+    "public",
+    "docs",
+    "node_modules",
+    "evals/agent-text/harness"
+  ]
 }
