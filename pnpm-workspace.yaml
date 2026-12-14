@@ -8,6 +8,13 @@ allowBuilds:
   esbuild: true
   workerd: true
 
+# oxlint 1.98 and oxfmt 0.83 are newer than pnpm's minimum release age; drop this once they are a day old.
+minimumReleaseAgeExclude:
+  - oxfmt@0.83.0
+  - oxlint@1.98.0
+  - "@oxfmt/binding-*"
+  - "@oxlint/binding-*"
+
 # Upstream exact pins need security patch updates until their next releases.
 overrides:
   monaco-editor@0.56.0>dompurify: 3.4.17
