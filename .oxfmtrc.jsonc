@@ -12,8 +12,8 @@
   "astro": true,
   "overrides": [
     {
-      // Let Oxfmt format `.astro` frontmatter and `<script>` blocks (with `"off"`, Oxfmt falls back to Prettier
-      // for frontmatter, which drops `//` comments and skips `sortImports`).
+      // Oxfmt formats `.astro` frontmatter natively, but leaves `<script>` blocks alone while embedded
+      // formatting is `"off"`.
       "files": ["**/*.astro"],
       "options": {
         "embeddedLanguageFormatting": "auto",
