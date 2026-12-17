@@ -5,6 +5,9 @@
     // annotation: no enums, namespaces or constructor parameter properties.
     "erasableSyntaxOnly": true
   },
+  // Lets tsc read .astro components too (TypeScript 7.1+). The mapper runs code from node_modules, so tsc only uses it
+  // when called with --runExternalCode.
+  "contentMappers": [{ "package": "@astrojs/ts-content-mapper", "extensions": [".astro"] }],
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist"]
 }

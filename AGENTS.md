@@ -35,7 +35,7 @@
 # Code
 
 - Run `pnpm lint`, `pnpm typecheck`, `pnpm test:unit` and `pnpm test` (after `pnpm build`) after changing code.
-- Keep logic in `.ts` modules and `.astro` frontmatter to wiring: `tsc` doesn't check `.astro` files yet.
+- Keep logic in `.ts` modules and `.astro` frontmatter to wiring, so it can be unit tested. `tsc` checks `.astro` files only with `--runExternalCode` (the Astro content mapper in `tsconfig.json`): `pnpm typecheck` passes it.
 - Write relative imports with their `.ts` extension; Node runs the build script and the unit tests without a bundler.
 - Fix lint errors rather than silencing them; an `oxlint-disable` needs an inline reason that says why the rule doesn't apply.
 - Test behaviour, not the renderer restating itself: a test must be able to fail when the code is wrong.
