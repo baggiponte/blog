@@ -10,6 +10,9 @@ allowBuilds:
 
 # oxlint 1.98 and oxfmt 0.83 are newer than pnpm's minimum release age; drop this once they are a day old.
 minimumReleaseAgeExclude:
+  # typescript 7.1.2 is newer than the minimum release age; drop these two lines once it is a day old.
+  - typescript@7.1.2
+  - "@typescript/typescript-*"
   - oxfmt@0.83.0
   - oxlint@1.98.0
   - "@oxfmt/binding-*"
