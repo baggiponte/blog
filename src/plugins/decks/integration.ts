@@ -9,6 +9,7 @@ import type { AstroIntegration, AstroIntegrationLogger } from "astro";
 
 import { deckEntry, deckRewrites, listDecks } from "../../talks/decks.ts";
 import { slideCount } from "../../talks/slides.ts";
+import { buildOrRestoreDeck, deckCacheKey, isDeckCacheDisabled, resolveSlidevTooling } from "./cache.ts";
 
 const execute = promisify(execFile);
 
@@ -39,43 +40,55 @@ export function decks(): AstroIntegration {
 // rewrites in deck order. The first failure stops the builds still running and keeps the queue from starting more.
 async function buildDecks(root: string, dist: string, logger: AstroIntegrationLogger): Promise<string[]> {
   const slugs = await listDecks(root);
+  const tooling = resolveSlidevTooling();
+  const cacheRoot = join(root, "node_modules", ".cache", "decks");
+  const cacheDisabled = isDeckCacheDisabled();
   const failed = new AbortController();
   const results = new Map<string, string[]>();
 
   async function build(slug: string): Promise<void> {
     const slides = await slideCount(root, slug);
     const base = `/talks/${slug}/`;
-    try {
-      await execute(
-        "pnpm",
-        [
-          "exec",
-          "slidev",
-          "build",
-          deckEntry(root, slug),
-          "--base",
+    const outDir = join(dist, base);
+    const key = cacheDisabled
+      ? ""
+      : await deckCacheKey({
+          root,
+          slug,
           base,
-          "--out",
-          join(dist, base),
-          "--router-mode",
-          "history",
-        ],
-        { cwd: root, env: deckEnv, maxBuffer: 64 * 1024 * 1024, signal: failed.signal },
-      );
-    } catch (error) {
-      if (failed.signal.aborted) {
-        throw error;
-      }
-      failed.abort();
-      // Buffered so parallel builds don't interleave; only a failure needs the log. A child that never started
-      // (pnpm missing) has no output, and its error, kept as the cause, says why.
-      const { stdout = "", stderr = "" } = error as { stdout?: string; stderr?: string };
-      logger.error(`${stdout}${stderr}`);
-      throw new Error(`${slug}: slidev build failed`, { cause: error });
-    }
-    // Slidev's GitHub Pages fallback must not turn unknown paths into an app shell.
-    await rm(join(dist, base, "404.html"), { force: true });
-    logger.info(`${slug}: ${slides} slides`);
+          slidevVersion: tooling.slidevVersion,
+          viteVersion: tooling.viteVersion,
+        });
+
+    const status = await buildOrRestoreDeck({
+      cacheRoot,
+      slug,
+      key,
+      outDir,
+      disabled: cacheDisabled,
+      build: async () => {
+        try {
+          await execute(
+            process.execPath,
+            [tooling.bin, "build", deckEntry(root, slug), "--base", base, "--out", outDir, "--router-mode", "history"],
+            { cwd: root, env: deckEnv, maxBuffer: 64 * 1024 * 1024, signal: failed.signal },
+          );
+        } catch (error) {
+          if (failed.signal.aborted) {
+            throw error;
+          }
+          failed.abort();
+          // Buffered so parallel builds don't interleave; only a failure needs the log. A child that never started
+          // has no output, and its error, kept as the cause, says why.
+          const { stdout = "", stderr = "" } = error as { stdout?: string; stderr?: string };
+          logger.error(`${stdout}${stderr}`);
+          throw new Error(`${slug}: slidev build failed`, { cause: error });
+        }
+        // Slidev's GitHub Pages fallback must not turn unknown paths into an app shell.
+        await rm(join(outDir, "404.html"), { force: true });
+      },
+    });
+    logger.info(`${slug}: ${slides} slides${status === "hit" ? " (cached)" : ""}`);
     results.set(slug, deckRewrites(slug, slides));
   }
 
