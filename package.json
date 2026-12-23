@@ -12,8 +12,8 @@
     "preview": "pnpm build && astro preview",
     "test": "playwright test",
     "test:unit": "node --test \".claude/hooks/*.test.ts\" \"scripts/*.test.ts\" \"src/**/*.test.ts\" \"packages/*/src/**/*.test.ts\" \"workers/*/src/**/*.test.ts\"",
-    "typecheck": "astro sync && tsc --runExternalCode",
-    "lint": "astro sync && oxlint --type-aware --deny-warnings && oxfmt --check .",
+    "typecheck": "astro sync && tsrs --runExternalCode --noEmit",
+    "lint": "astro sync && TSRS_LINT_RUN_EXTERNAL_CODE=1 oxlint --type-aware --deny-warnings && oxfmt --check .",
     "format": "oxfmt --write ."
   },
   "devDependencies": {
@@ -39,11 +39,11 @@
     "d3-geo": "3.1.1",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
-    "oxlint-tsgolint": "7.0.2009",
     "satori": "0.63.2",
     "sharp": "0.35.5",
     "shiki": "4.6.0",
     "topojson-client": "3.1.0",
+    "tsrs": "7.1.0",
     "typescript": "7.1.2",
     "unist-util-visit": "5.1.0",
     "world-atlas": "2.0.2",
