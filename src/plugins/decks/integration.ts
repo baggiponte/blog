@@ -13,6 +13,15 @@ import { buildOrRestoreDeck, deckCacheKey, isDeckCacheDisabled, resolveSlidevToo
 
 const execute = promisify(execFile);
 
+function commandOutput(error: unknown): string {
+  if (typeof error !== "object" || error === null) {
+    return "";
+  }
+  const stdout = "stdout" in error && typeof error.stdout === "string" ? error.stdout : "";
+  const stderr = "stderr" in error && typeof error.stderr === "string" ? error.stderr : "";
+  return `${stdout}${stderr}`;
+}
+
 // Astro sets NODE_ENV=production for its build, and Slidev's UnoCSS then generates fewer utilities than the decks were
 // made with: each deck builds with the environment the build was started with, as it did before Astro ran it.
 const { NODE_ENV: _astro, ...deckEnv } = process.env;
@@ -80,8 +89,7 @@ async function buildDecks(root: string, dist: string, logger: AstroIntegrationLo
           failed.abort();
           // Buffered so parallel builds don't interleave; only a failure needs the log. A child that never started
           // has no output, and its error, kept as the cause, says why.
-          const { stdout = "", stderr = "" } = error as { stdout?: string; stderr?: string };
-          logger.error(`${stdout}${stderr}`);
+          logger.error(commandOutput(error));
           throw new Error(`${slug}: slidev build failed`, { cause: error });
         }
         // Slidev's GitHub Pages fallback must not turn unknown paths into an app shell.

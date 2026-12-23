@@ -22,15 +22,38 @@
     "typescript/require-await": "error",
     "typescript/no-explicit-any": "error",
     "typescript/no-non-null-assertion": "error",
+    "typescript/no-unsafe-type-assertion": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
+    "typescript/only-throw-error": "error",
     "typescript/consistent-type-imports": "error",
     "typescript/consistent-type-definitions": ["error", "interface"],
     "typescript/array-type": ["error", { "default": "array" }],
     "curly": "error",
     "eqeqeq": "error",
     "no-await-in-loop": "off",
+    "no-eval": "error",
     "no-param-reassign": "error",
+    "no-promise-executor-return": "error",
     "no-nested-ternary": "error",
     "no-else-return": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "@slidev/cli",
+            "message": "Keep Slidev isolated to src/talks/slides.ts and src/plugins/decks/."
+          }
+        ],
+        "patterns": [
+          {
+            "group": ["**/talks/slides.ts", "./slides.ts"],
+            "message": "Only src/plugins/decks/ and tests/talks.spec.ts may load Slidev; import src/talks/decks.ts instead."
+          }
+        ]
+      }
+    ],
+    "unicorn/no-abusive-eslint-disable": "error",
     "unicorn/prefer-node-protocol": "error",
     "unicorn/prefer-at": "error",
     "unicorn/prefer-number-properties": "error",
@@ -38,15 +61,156 @@
     "oxc/no-accumulating-spread": "error",
     "oxc/no-barrel-file": "error",
     "import/extensions": ["error", "ignorePackages"],
+    "import/no-cycle": "error",
+    "import/no-duplicates": "error",
+    "import/no-self-import": "error",
     "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }]
   },
   "overrides": [
+    {
+      "files": ["src/**/*.ts", "tests/**/*.ts", "workers/**/*.ts"],
+      "rules": {
+        "typescript/no-unsafe-argument": "error",
+        "typescript/no-unsafe-assignment": "error",
+        "typescript/no-unsafe-call": "error",
+        "typescript/no-unsafe-member-access": "error",
+        "typescript/no-unsafe-return": "error",
+        "typescript/use-unknown-in-catch-callback-variable": "error"
+      }
+    },
     {
       "files": ["**/*.astro"],
       "rules": {
         "import/no-unassigned-import": ["error", { "allow": ["**/*.css", "**/scripts/*.ts"] }]
       }
+    },
+    {
+      "files": ["src/talks/slides.ts", "tests/talks.spec.ts"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    },
+    {
+      "files": ["src/plugins/*/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@slidev/cli",
+                "message": "Keep Slidev isolated to src/talks/slides.ts and src/plugins/decks/."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "../card/**",
+                  "../decks/**",
+                  "../fonts/**",
+                  "../preview/**",
+                  "../redirects/**",
+                  "../tools/**"
+                ],
+                "message": "Plugins must stay independent; move shared helpers to src/lib/ instead of importing across plugins."
+              },
+              {
+                "group": ["**/pages/**", "**/layouts/**"],
+                "message": "Plugins must not depend on Astro pages or layouts; pass data in through props or integration options."
+              },
+              {
+                "group": ["**/talks/slides.ts", "./slides.ts"],
+                "message": "Only src/plugins/decks/ and tests/talks.spec.ts may load Slidev; import src/talks/decks.ts instead."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/plugins/decks/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../card/**", "../fonts/**", "../preview/**", "../redirects/**", "../tools/**"],
+                "message": "Plugins must stay independent; move shared helpers to src/lib/ instead of importing across plugins."
+              },
+              {
+                "group": ["**/pages/**", "**/layouts/**"],
+                "message": "Plugins must not depend on Astro pages or layouts; pass data in through props or integration options."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/scripts/**/*.ts", "src/plugins/tools/**/*.js"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "astro",
+                "message": "Browser scripts run in the client bundle; keep Astro server imports out of client code."
+              },
+              {
+                "name": "satori",
+                "message": "Browser scripts run in the client bundle; keep build-time image generation in src/plugins/preview/."
+              },
+              {
+                "name": "sharp",
+                "message": "Browser scripts run in the client bundle; keep native image processing in src/plugins/preview/."
+              },
+              {
+                "name": "@slidev/cli",
+                "message": "Browser scripts run in the client bundle; keep Slidev isolated to src/talks/slides.ts and src/plugins/decks/."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["node:*", "astro:*"],
+                "message": "Browser scripts run in the client bundle and cannot import Node or Astro server modules."
+              },
+              {
+                "group": ["**/talks/slides.ts", "**/pages/**", "**/layouts/**"],
+                "message": "Browser scripts must stay self-contained; pass build-time data via HTML data attributes or JSON."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/design/**/*.ts", "workers/redirects/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "astro",
+                "message": "Workspace packages must stay independent of the blog's Astro app."
+              },
+              {
+                "name": "@slidev/cli",
+                "message": "Workspace packages must stay independent of Slidev."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["../../src/**", "../../../src/**", "../../scripts/**", "../../../scripts/**", "astro:*"],
+                "message": "Workspace packages must stay self-contained; do not import from root src/ or scripts/."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
-  "ignorePatterns": ["dist", ".astro", ".cloudflare", ".wrangler", "decks", "public", "docs", "node_modules"]
+  "ignorePatterns": ["/dist", "/.astro", "/.cloudflare", "/.wrangler", "/decks", "/public", "/docs", "node_modules"]
 }
