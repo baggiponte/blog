@@ -82,14 +82,28 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
-      - name: Install dependencies
+      - name: Enable pnpm and locate store
+        id: pnpm-store
         run: |
           corepack enable
-          pnpm install --frozen-lockfile
+          echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Sync Astro types
+        run: pnpm exec astro sync
       - name: Check formatting and lint
-        run: pnpm lint
+        run: |
+          TSRS_LINT_RUN_EXTERNAL_CODE=1 pnpm exec oxlint --type-aware --deny-warnings --format=github
+          pnpm exec oxfmt --check .
       - name: Type-check
-        run: pnpm typecheck
+        run: pnpm exec tsrs --runExternalCode --noEmit
       - name: Run unit tests
         run: pnpm test:unit
       - name: Build site and dry-run Cloudflare deploy

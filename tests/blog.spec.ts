@@ -1,6 +1,27 @@
 import { type APIRequestContext, expect, test } from "@playwright/test";
 
 import { parseSearchIndex, type SearchEntry } from "../src/lib/search.ts";
+import { forEachConcurrent } from "./concurrent.ts";
+
+const HTTP_CONCURRENCY = 8;
+
+// Extracts a <meta> tag's content attribute from raw HTML (matching what link-preview crawlers read).
+function metaContent(html: string, attr: "property" | "name", key: string): string | null {
+  for (const match of html.matchAll(/<meta\b([^>]*)>/gi)) {
+    const raw = match[1] ?? "";
+    const attrs = new Map<string, string>();
+    for (const attrMatch of raw.matchAll(/([a-zA-Z:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
+      const name = attrMatch[1]?.toLowerCase();
+      if (name !== undefined) {
+        attrs.set(name, attrMatch[2] ?? attrMatch[3] ?? "");
+      }
+    }
+    if (attrs.get(attr) === key) {
+      return attrs.get("content") ?? null;
+    }
+  }
+  return null;
+}
 
 // The posts the site was built with, newest first.
 async function searchIndex(request: APIRequestContext): Promise<SearchEntry[]> {
@@ -106,9 +127,9 @@ test("every page in the sitemap loads cleanly and links only to pages that exist
     }
   }
   expect(errors).toEqual([]);
-  for (const link of links) {
+  await forEachConcurrent(links, HTTP_CONCURRENCY, async link => {
     expect((await request.get(link, { maxRedirects: 0 })).status(), link).toBe(200);
-  }
+  });
 });
 
 test("code blocks wrap long lines and copy their code", async ({ page, context, request }) => {
@@ -138,12 +159,14 @@ test("code blocks wrap long lines and copy their code", async ({ page, context, 
 });
 
 test("every response carries the security headers", async ({ request }) => {
-  for (const path of ["/", "/talks/", "/favicon.svg"]) {
-    const headers = (await request.get(path)).headers();
-    expect(headers["x-content-type-options"], path).toBe("nosniff");
-    expect(headers["content-security-policy"], path).toBe("frame-ancestors 'self'");
-    expect(headers["strict-transport-security"], path).toBe("max-age=31536000");
-  }
+  await Promise.all(
+    ["/", "/talks/", "/favicon.svg"].map(async path => {
+      const headers = (await request.get(path)).headers();
+      expect(headers["x-content-type-options"], path).toBe("nosniff");
+      expect(headers["content-security-policy"], path).toBe("frame-ancestors 'self'");
+      expect(headers["strict-transport-security"], path).toBe("max-age=31536000");
+    }),
+  );
 });
 
 test("hashed build files are cached for a year and pages are checked again on every visit", async ({
@@ -157,11 +180,13 @@ test("hashed build files are cached for a year and pages are checked again on ev
   expect((await request.get("/")).headers()["cache-control"] ?? "").not.toContain("immutable");
 });
 
-test("every post's link preview is a card-sized PNG the site serves", async ({ page, request }) => {
-  for (const post of await searchIndex(request)) {
-    await page.goto(post.url);
-    const image = await page.locator('meta[property="og:image"]').getAttribute("content");
-    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
+test("every post's link preview is a card-sized PNG the site serves", async ({ request }) => {
+  await forEachConcurrent(await searchIndex(request), HTTP_CONCURRENCY, async post => {
+    const pageResponse = await request.get(post.url);
+    expect(pageResponse.status(), post.url).toBe(200);
+    const html = await pageResponse.text();
+    const image = metaContent(html, "property", "og:image");
+    expect(metaContent(html, "name", "twitter:card"), post.url).toBe("summary_large_image");
     if (image === null) {
       throw new Error(`${post.url} has no og:image`);
     }
@@ -169,5 +194,5 @@ test("every post's link preview is a card-sized PNG the site serves", async ({ p
     const response = await request.get(new URL(image).pathname);
     expect(response.ok(), image).toBe(true);
     expect(response.headers()["content-type"]).toBe("image/png");
-  }
+  });
 });

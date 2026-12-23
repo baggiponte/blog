@@ -2,6 +2,9 @@ import { expect, type Locator, test } from "@playwright/test";
 
 import { listDecks } from "../src/talks/decks.ts";
 import { slideCount } from "../src/talks/slides.ts";
+import { forEachConcurrent } from "./concurrent.ts";
+
+const HTTP_CONCURRENCY = 8;
 
 // Where the element is on screen; it must be visible.
 async function boxOf(locator: Locator): Promise<{ x: number; y: number; width: number; height: number }> {
@@ -27,9 +30,9 @@ test("catalog links every deck and unknown paths are real 404s", async ({ page, 
     .locator("img.logo")
     .evaluateAll(images => images.map(image => image.getAttribute("src") ?? ""));
   expect(logos.length).toBeGreaterThan(0);
-  for (const src of new Set(logos)) {
+  await forEachConcurrent(new Set(logos), HTTP_CONCURRENCY, async src => {
     expect((await request.get(src)).status(), src).toBe(200);
-  }
+  });
   expect((await request.get("/talks/not-a-talk")).status()).toBe(404);
 });
 
@@ -88,16 +91,25 @@ for (const { slug, count } of decks) {
         errors.push(`${response.status()} ${response.url()}`);
       }
     });
+    const slideChecks = forEachConcurrent(
+      Array.from({ length: count }, (_, i) => i + 1),
+      HTTP_CONCURRENCY,
+      async slide => {
+        expect((await request.get(`/talks/${slug}/${slide}`, { maxRedirects: 0 })).status(), `slide ${slide}`).toBe(
+          200,
+        );
+      },
+    );
+    const missingChecks = Promise.all(
+      [`${count + 1}`, "assets/missing.js", "not-a-slide"].map(async suffix => {
+        expect((await request.get(`/talks/${slug}/${suffix}`)).status(), suffix).toBe(404);
+      }),
+    );
     expect((await page.goto(`/talks/${slug}/`))?.status()).toBe(200);
     await expect(page.locator(".slidev-page-1")).toBeVisible();
     expect((await page.goto(`/talks/${slug}/${count}?clicks=1`))?.status()).toBe(200);
     await expect(page.locator(`.slidev-page-${count}`)).toBeVisible();
-    for (let slide = 1; slide <= count; slide++) {
-      expect((await request.get(`/talks/${slug}/${slide}`, { maxRedirects: 0 })).status(), `slide ${slide}`).toBe(200);
-    }
-    for (const suffix of [`${count + 1}`, "assets/missing.js", "not-a-slide"]) {
-      expect((await request.get(`/talks/${slug}/${suffix}`)).status(), suffix).toBe(404);
-    }
+    await Promise.all([slideChecks, missingChecks]);
     expect(errors).toEqual([]);
   });
 }
