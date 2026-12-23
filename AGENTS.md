@@ -34,8 +34,9 @@
 
 # Code
 
-- Run `pnpm lint`, `pnpm typecheck`, `pnpm test:unit` and `pnpm test` (after `pnpm build`) after changing code.
-- Keep logic in `.ts` modules and `.astro` frontmatter to wiring, so it can be unit tested. `tsc` checks `.astro` files only with `--runExternalCode` (the Astro content mapper in `tsconfig.json`): `pnpm typecheck` passes it.
+- Run `pnpm lint`, `pnpm typecheck`, `pnpm test:unit` and `pnpm test` (after `pnpm build`) before finishing; while iterating on `.ts`-only edits, skip redundant `astro sync` and narrow checks with `TSRS_LINT_RUN_EXTERNAL_CODE=1 pnpm exec oxlint --type-aware --format agent <paths>`, `pnpm exec tsrs --runExternalCode --noEmit`, `node --test <file>`, and `pnpm test <spec>`.
+- Keep logic in `.ts` modules and `.astro` frontmatter to wiring, so it can be unit tested. `tsrs` checks `.astro` files only with `--runExternalCode` (the Astro content mapper in `tsconfig.json`): `pnpm typecheck` passes it.
+- Deck builds are cached by content hash in `node_modules/.cache/decks/`; set `NO_DECK_CACHE=1` to force a cold Slidev rebuild.
 - Write relative imports with their `.ts` extension; Node runs the build script and the unit tests without a bundler.
-- Fix lint errors rather than silencing them; an `oxlint-disable` needs an inline reason that says why the rule doesn't apply.
+- Fix lint errors rather than silencing them; an `oxlint-disable` needs an inline `-- <reason>` explaining why the rule doesn't apply.
 - Test behaviour, not the renderer restating itself: a test must be able to fail when the code is wrong.
