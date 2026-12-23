@@ -40,8 +40,20 @@ export function locate(name: string, at: [number, number]): [number, number] {
   return [x, y];
 }
 
+interface Ring {
+  points: [number, number][];
+  minY: number;
+  maxY: number;
+  maxX: number;
+}
+
+let cachedLandDots: string | undefined;
+
 // One dot per grid cell whose centre is on land, as a single path of zero-length round-capped strokes.
 export function landDots() {
+  if (cachedLandDots !== undefined) {
+    return cachedLandDots;
+  }
   // The JSON import is typed by its contents; topojson-client wants its own Topology type.
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- world-atlas JSON is inferred with wide string types rather than topojson's Topology
   const topology = land as unknown as Parameters<typeof feature>[0];
@@ -49,15 +61,27 @@ export function landDots() {
   if (coastlines === undefined) {
     throw new Error("world-atlas/land-50m.json has no land object");
   }
-  const rings: [number, number][][] = [];
-  let ring: [number, number][] = [];
+  const rings: Ring[] = [];
+  let current: Ring | undefined;
   geoPath(projection, {
     moveTo(x, y) {
-      ring = [[x, y]];
-      rings.push(ring);
+      current = { points: [[x, y]], minY: y, maxY: y, maxX: x };
+      rings.push(current);
     },
     lineTo(x, y) {
-      ring.push([x, y]);
+      if (current === undefined) {
+        return;
+      }
+      current.points.push([x, y]);
+      if (y < current.minY) {
+        current.minY = y;
+      }
+      if (y > current.maxY) {
+        current.maxY = y;
+      }
+      if (x > current.maxX) {
+        current.maxX = x;
+      }
     },
     closePath() {},
     beginPath() {},
@@ -66,10 +90,13 @@ export function landDots() {
   // Even-odd ray casting against the projected, clipped coastlines.
   const inside = (x: number, y: number) => {
     let hit = false;
-    for (const polygon of rings) {
+    for (const ring of rings) {
+      if (y < ring.minY || y >= ring.maxY || x >= ring.maxX) {
+        continue;
+      }
       // Each edge runs from the previous point to this one, starting with the closing edge.
-      let [xj, yj] = polygon.at(-1) ?? [0, 0];
-      for (const [xi, yi] of polygon) {
+      let [xj, yj] = ring.points.at(-1) ?? [0, 0];
+      for (const [xi, yi] of ring.points) {
         if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) {
           hit = !hit;
         }
@@ -86,5 +113,6 @@ export function landDots() {
       }
     }
   }
+  cachedLandDots = d;
   return d;
 }
