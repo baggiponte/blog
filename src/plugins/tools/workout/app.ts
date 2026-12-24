@@ -2,7 +2,7 @@
 // Purely client-side and in-memory: zero network calls, zero browser storage, zero HealthKit access.
 // Binary encoding powered by @bibixx/workoutkit (MIT, Copyright (c) 2026 Bartosz Legięć).
 
-import { createWorkoutDownload, encodeWorkoutSpec } from "./codec.ts";
+import { createWorkoutDownload, previewWorkoutByteLength } from "./codec.ts";
 import {
   formatAlertFamilies,
   getActivityCompatibility,
@@ -269,7 +269,7 @@ export function mountWorkoutTool(): void {
 
   function renderValidPreview(spec: WorkoutSpec): void {
     const summary = summarizeWorkout(spec);
-    const previewBytes = encodeWorkoutSpec(spec, spec.referenceId ?? "00000000-0000-4000-8000-000000000000");
+    const previewByteLength = previewWorkoutByteLength(spec);
 
     els.previewName.textContent = spec.name;
     const compat = getActivityCompatibility(spec.activity);
@@ -286,7 +286,7 @@ export function mountWorkoutTool(): void {
       els.statsStrip.append(createStatTile("open steps", String(summary.openStepCount)));
     }
     els.statsStrip.append(createStatTile("steps", `${summary.totalStepCount} · ${summary.blockCount} blk`));
-    els.statsStrip.append(createStatTile(".workout", formatByteSize(previewBytes.byteLength)));
+    els.statsStrip.append(createStatTile(".workout", formatByteSize(previewByteLength)));
 
     els.stepList.replaceChildren();
     if (spec.warmup !== undefined) {

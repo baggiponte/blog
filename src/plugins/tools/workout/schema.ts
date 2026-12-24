@@ -158,6 +158,12 @@ export interface ValidationFailure {
 
 export type ValidationResult = ValidationSuccess | ValidationFailure;
 
+export const MAX_NAME_LENGTH = 200;
+export const MAX_LABEL_LENGTH = 200;
+export const MAX_BLOCKS = 50;
+export const MAX_STEPS_PER_BLOCK = 50;
+export const MAX_TOTAL_EXPANDED_STEPS = 500;
+
 const TIME_UNITS: readonly TimeUnit[] = ["seconds", "minutes", "hours"];
 const DISTANCE_UNITS: readonly DistanceUnit[] = ["meters", "kilometers", "yards", "feet", "miles"];
 const SWIM_DISTANCE_UNITS: readonly SwimDistanceUnit[] = ["meters", "yards"];
@@ -631,7 +637,15 @@ function validateBaseStep(
     if (typeof raw["label"] !== "string" || raw["label"].trim().length === 0) {
       issues.push({ path: `${path}.label`, message: "Step label must be a non-empty string." });
     } else {
-      label = raw["label"].trim();
+      const trimmed = raw["label"].trim();
+      if (trimmed.length > MAX_LABEL_LENGTH) {
+        issues.push({
+          path: `${path}.label`,
+          message: `Step label must be at most ${MAX_LABEL_LENGTH} characters.`,
+        });
+      } else {
+        label = trimmed;
+      }
     }
   }
 
@@ -690,7 +704,15 @@ export function validateWorkoutSpec(input: unknown): ValidationResult {
   if (typeof input["name"] !== "string" || input["name"].trim().length === 0) {
     issues.push({ path: "$.name", message: "Workout name must be a non-empty string." });
   } else {
-    name = input["name"].trim();
+    const trimmed = input["name"].trim();
+    if (trimmed.length > MAX_NAME_LENGTH) {
+      issues.push({
+        path: "$.name",
+        message: `Workout name must be at most ${MAX_NAME_LENGTH} characters.`,
+      });
+    } else {
+      name = trimmed;
+    }
   }
 
   let activity: SupportedActivity | undefined;
@@ -744,8 +766,15 @@ export function validateWorkoutSpec(input: unknown): ValidationResult {
       : validateBaseStep(input["warmup"], "$.warmup", STEP_KEYS, activity, location, issues);
 
   const blocks: IntervalBlockSpec[] = [];
+  let exceededStructuralLimit = false;
   if (!Array.isArray(input["blocks"])) {
     issues.push({ path: "$.blocks", message: "blocks must be an array of interval blocks." });
+  } else if (input["blocks"].length > MAX_BLOCKS) {
+    exceededStructuralLimit = true;
+    issues.push({
+      path: "$.blocks",
+      message: `Workout cannot have more than ${MAX_BLOCKS} blocks (got ${input["blocks"].length}).`,
+    });
   } else {
     for (const [blockIndex, rawBlock] of input["blocks"].entries()) {
       const blockPath = `$.blocks[${blockIndex}]`;
@@ -767,6 +796,12 @@ export function validateWorkoutSpec(input: unknown): ValidationResult {
       const steps: IntervalStepSpec[] = [];
       if (!Array.isArray(rawSteps) || rawSteps.length === 0) {
         issues.push({ path: `${blockPath}.steps`, message: "Each block must contain at least one step." });
+      } else if (rawSteps.length > MAX_STEPS_PER_BLOCK) {
+        exceededStructuralLimit = true;
+        issues.push({
+          path: `${blockPath}.steps`,
+          message: `Each block cannot have more than ${MAX_STEPS_PER_BLOCK} steps (got ${rawSteps.length}).`,
+        });
       } else {
         for (const [stepIndex, rawStep] of rawSteps.entries()) {
           const step = validateIntervalStep(rawStep, `${blockPath}.steps[${stepIndex}]`, activity, location, issues);
@@ -787,8 +822,19 @@ export function validateWorkoutSpec(input: unknown): ValidationResult {
       ? undefined
       : validateBaseStep(input["cooldown"], "$.cooldown", STEP_KEYS, activity, location, issues);
 
+  const totalExpandedSteps =
+    (warmup !== undefined ? 1 : 0) +
+    (cooldown !== undefined ? 1 : 0) +
+    blocks.reduce((sum, block) => sum + block.iterations * block.steps.length, 0);
+  if (totalExpandedSteps > MAX_TOTAL_EXPANDED_STEPS) {
+    issues.push({
+      path: "$.blocks",
+      message: `Workout exceeds the maximum of ${MAX_TOTAL_EXPANDED_STEPS} expanded steps (got ${totalExpandedSteps}).`,
+    });
+  }
+
   const hasAnyStep = warmup !== undefined || cooldown !== undefined || blocks.some(block => block.steps.length > 0);
-  if (!hasAnyStep && Array.isArray(input["blocks"])) {
+  if (!hasAnyStep && Array.isArray(input["blocks"]) && !exceededStructuralLimit) {
     issues.push({
       path: "$.blocks",
       message: "Workout must contain at least one step (in warmup, blocks, or cooldown).",

@@ -1,11 +1,25 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 
-import { createWorkoutDownload, decodeWorkoutBytes, encodeWorkoutSpec, workoutFilename } from "./codec.ts";
+import {
+  createWorkoutDownload,
+  decodeWorkoutBytes,
+  encodeWorkoutSpec,
+  previewWorkoutByteLength,
+  workoutFilename,
+} from "./codec.ts";
 import { ACTIVITY_COMPATIBILITY, SUPPORTED_ACTIVITIES, isAlertAllowed, isGoalAllowed } from "./compatibility.ts";
 import { HOME_WORKOUT_PRESET, SWIM_2300M_PRESET } from "./presets.ts";
 import { formatAlert, formatDuration, formatGoal, summarizeWorkout } from "./preview.ts";
-import { parseWorkoutJson, validateWorkoutSpec } from "./schema.ts";
+import {
+  MAX_BLOCKS,
+  MAX_LABEL_LENGTH,
+  MAX_NAME_LENGTH,
+  MAX_STEPS_PER_BLOCK,
+  MAX_TOTAL_EXPANDED_STEPS,
+  parseWorkoutJson,
+  validateWorkoutSpec,
+} from "./schema.ts";
 
 describe("compatibility matrix", () => {
   test("defines all 14 native Apple Workout app CustomWorkout activities", () => {
@@ -488,6 +502,124 @@ describe("validation error handling", () => {
       blocks: [],
     });
     assert.equal(warmupOnly.ok, true);
+  });
+
+  test("enforces shared complexity bounds for names, labels, blocks, steps, and expanded steps", () => {
+    const longName = validateWorkoutSpec({
+      name: "a".repeat(MAX_NAME_LENGTH + 1),
+      activity: "yoga",
+      blocks: [{ iterations: 1, steps: [{ purpose: "work", goal: { type: "open" } }] }],
+    });
+    assert.equal(longName.ok, false);
+    if (!longName.ok) {
+      assert.ok(longName.issues.some(issue => issue.path === "$.name" && issue.message.includes("200")));
+    }
+
+    const longLabel = validateWorkoutSpec({
+      name: "ok name",
+      activity: "yoga",
+      blocks: [
+        {
+          iterations: 1,
+          steps: [{ purpose: "work", label: "x".repeat(MAX_LABEL_LENGTH + 1), goal: { type: "open" } }],
+        },
+      ],
+    });
+    assert.equal(longLabel.ok, false);
+    if (!longLabel.ok) {
+      assert.ok(longLabel.issues.some(issue => issue.path === "$.blocks[0].steps[0].label"));
+    }
+
+    const tooManyBlocks = validateWorkoutSpec({
+      name: "many blocks",
+      activity: "yoga",
+      blocks: Array.from({ length: MAX_BLOCKS + 1 }, () => ({
+        iterations: 1,
+        steps: [{ purpose: "work", goal: { type: "open" } }],
+      })),
+    });
+    assert.equal(tooManyBlocks.ok, false);
+    if (!tooManyBlocks.ok) {
+      assert.ok(tooManyBlocks.issues.some(issue => issue.path === "$.blocks" && issue.message.includes("50")));
+      assert.ok(!tooManyBlocks.issues.some(issue => issue.message.includes("at least one step")));
+    }
+
+    const tooManyStepsPerBlock = validateWorkoutSpec({
+      name: "many steps",
+      activity: "yoga",
+      blocks: [
+        {
+          iterations: 1,
+          steps: Array.from({ length: MAX_STEPS_PER_BLOCK + 1 }, () => ({
+            purpose: "work",
+            goal: { type: "open" },
+          })),
+        },
+      ],
+    });
+    assert.equal(tooManyStepsPerBlock.ok, false);
+    if (!tooManyStepsPerBlock.ok) {
+      assert.ok(tooManyStepsPerBlock.issues.some(issue => issue.path === "$.blocks[0].steps"));
+      assert.ok(!tooManyStepsPerBlock.issues.some(issue => issue.message.includes("at least one step")));
+    }
+
+    // 50 iterations * 10 steps = 500 expanded steps (exact limit allowed).
+    const exactExpandedLimit = validateWorkoutSpec({
+      name: "exact 500",
+      activity: "yoga",
+      blocks: [
+        {
+          iterations: 50,
+          steps: Array.from({ length: 10 }, () => ({ purpose: "work", goal: { type: "open" } })),
+        },
+      ],
+    });
+    assert.equal(exactExpandedLimit.ok, true);
+
+    // Adding a warmup pushes expanded steps to 501 (> MAX_TOTAL_EXPANDED_STEPS).
+    const overExpandedLimit = validateWorkoutSpec({
+      name: "over 500",
+      activity: "yoga",
+      warmup: { goal: { type: "open" } },
+      blocks: [
+        {
+          iterations: 50,
+          steps: Array.from({ length: 10 }, () => ({ purpose: "work", goal: { type: "open" } })),
+        },
+      ],
+    });
+    assert.equal(overExpandedLimit.ok, false);
+    if (!overExpandedLimit.ok) {
+      assert.ok(
+        overExpandedLimit.issues.some(
+          issue => issue.path === "$.blocks" && issue.message.includes(String(MAX_TOTAL_EXPANDED_STEPS)),
+        ),
+      );
+    }
+  });
+});
+
+describe("deterministic preview byte size and referenceId generation", () => {
+  test("previewWorkoutByteLength is deterministic and matches pinned referenceId binary length", () => {
+    const first = previewWorkoutByteLength(SWIM_2300M_PRESET.spec);
+    const second = previewWorkoutByteLength(SWIM_2300M_PRESET.spec);
+    assert.equal(first, second);
+    assert.ok(first > 0);
+
+    const pinned = {
+      ...SWIM_2300M_PRESET.spec,
+      referenceId: "11111111-2222-4333-8444-555555555555",
+    };
+    assert.equal(previewWorkoutByteLength(pinned), encodeWorkoutSpec(pinned).byteLength);
+  });
+
+  test("omitting referenceId generates a fresh uppercase UUIDv4 per binary export", () => {
+    const first = decodeWorkoutBytes(encodeWorkoutSpec(SWIM_2300M_PRESET.spec));
+    const second = decodeWorkoutBytes(encodeWorkoutSpec(SWIM_2300M_PRESET.spec));
+    const upperUuidV4 = /^[0-9A-F]{8}-[0-9A-F]{4}-4[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/;
+    assert.match(first.referenceId ?? "", upperUuidV4);
+    assert.match(second.referenceId ?? "", upperUuidV4);
+    assert.notEqual(first.referenceId, second.referenceId);
   });
 });
 

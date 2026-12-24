@@ -106,9 +106,11 @@ export function workoutFilename(name: string): string {
   return `${slug.length > 0 ? slug : "workout"}.workout`;
 }
 
+export const DETERMINISTIC_PREVIEW_REFERENCE_ID = "00000000-0000-4000-8000-000000000000";
+
 export function buildWorkoutPlan(spec: WorkoutSpec, referenceId?: string): WorkoutPlan {
   const plan = new WorkoutPlan({
-    referenceId: referenceId ?? spec.referenceId ?? crypto.randomUUID(),
+    referenceId: referenceId ?? spec.referenceId ?? crypto.randomUUID().toUpperCase(),
   });
   const custom = plan.asCustom({
     activity: spec.activity,
@@ -137,6 +139,10 @@ export function buildWorkoutPlan(spec: WorkoutSpec, referenceId?: string): Worko
 
 export function encodeWorkoutSpec(spec: WorkoutSpec, referenceId?: string): Uint8Array {
   return encode(buildWorkoutPlan(spec, referenceId));
+}
+
+export function previewWorkoutByteLength(spec: WorkoutSpec): number {
+  return encodeWorkoutSpec(spec, spec.referenceId ?? DETERMINISTIC_PREVIEW_REFERENCE_ID).byteLength;
 }
 
 export function decodeWorkoutBytes(bytes: Uint8Array): WorkoutPlan {
