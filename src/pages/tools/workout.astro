@@ -1,0 +1,153 @@
+---
+import Base from "../../layouts/Base.astro";
+import { WORKOUT_JSON_SPEC_DOC } from "../../plugins/tools/workout/schema.ts";
+
+import "../../plugins/tools/tools.css";
+import "../../plugins/tools/workout/style.css";
+---
+
+<Base title="workout" description="build apple fitness .workout files from structured json in your browser." lang="en">
+  <div class="wk-page">
+    <div class="tool-head">
+      <h1>
+        workout<i>.</i>
+      </h1>
+      <span class="wk-local">local · in memory only · nothing leaves your browser</span>
+    </div>
+
+    <section class="wk-controls" aria-label="workout presets and activity">
+      <div class="wk-controls-row">
+        <div class="wk-presets" id="presetBar">
+          <span class="wk-label-inline">presets</span>
+        </div>
+
+        <div class="wk-selectors">
+          <label class="wk-field" for="activitySelect">
+            <span>activity</span>
+            <select id="activitySelect" class="wk-select" aria-label="workout activity"></select>
+          </label>
+          <label class="wk-field" for="locationSelect">
+            <span>location</span>
+            <select id="locationSelect" class="wk-select" aria-label="workout location"></select>
+          </label>
+        </div>
+      </div>
+
+      <div class="wk-compat-bar" id="compatSummary" aria-live="polite"></div>
+    </section>
+
+    <div class="wk-stage">
+      <section class="wk-panel" aria-label="workout json editor">
+        <div class="wk-panel-head">
+          <div class="wk-panel-title">
+            <span class="wk-kicker">structured json</span>
+          </div>
+          <div class="wk-panel-actions">
+            <button type="button" id="formatBtn" class="wk-pill-btn">
+              format
+            </button>
+            <button type="button" id="copyJsonBtn" class="wk-pill-btn">
+              copy json
+            </button>
+          </div>
+        </div>
+
+        <textarea
+          id="jsonEditor"
+          class="wk-textarea"
+          spellcheck="false"
+          autocomplete="off"
+          autocapitalize="off"
+          aria-label="workout json"
+        ></textarea>
+
+        <ul id="errorList" class="wk-errors" role="alert" aria-live="assertive" hidden></ul>
+      </section>
+
+      <aside class="wk-panel" aria-label="workout preview and export">
+        <div class="wk-panel-head">
+          <div class="wk-panel-title">
+            <span class="wk-kicker">preview</span>
+          </div>
+          <button type="button" id="downloadBtn" class="btn wk-download-btn" disabled>
+            <span aria-hidden="true">↓</span>
+            download .workout
+          </button>
+        </div>
+
+        <div class="wk-preview-body">
+          <div class="wk-preview-top">
+            <div class="wk-preview-heading">
+              <h2 id="previewName" class="wk-preview-name"></h2>
+              <span id="previewMeta" class="wk-preview-meta"></span>
+            </div>
+          </div>
+
+          <div id="statsStrip" class="wk-stats" aria-label="workout summary"></div>
+
+          <div id="stepList" class="wk-steps" aria-label="workout steps"></div>
+
+          <ul id="noticeList" class="wk-notices" aria-label="apple compatibility notes" hidden></ul>
+
+          <p id="status" class="wk-status" role="status" aria-live="polite"></p>
+        </div>
+      </aside>
+    </div>
+
+    <div class="wk-footer-sections">
+      <details class="wk-details">
+        <summary>json spec for cli &amp; agents</summary>
+        <div class="wk-details-body">
+          <div class="wk-spec-head">
+            <p>
+              paste or generate json matching this schema for any of the 14 native apple workout custom workout
+              activities.
+            </p>
+            <button type="button" id="copySpecBtn" class="wk-pill-btn">
+              copy spec
+            </button>
+          </div>
+          <pre class="wk-spec-pre"><code>{WORKOUT_JSON_SPEC_DOC}</code></pre>
+        </div>
+      </details>
+
+      <details class="wk-details">
+        <summary>format note &amp; credits</summary>
+        <div class="wk-details-body">
+          <p>
+            apple&apos;s <code>.workout</code> binary format is undocumented and reverse-engineered. test importing
+            exported files into the fitness app on your iphone per ios and watchos version.
+          </p>
+          <p>
+            apple workoutkit has no automatic reps or weights fields for strength workouts — use <code>open</code> or
+            <code>time</code> goals and describe exercises, reps, or loads in each step&apos;s <code>label</code>.
+          </p>
+          <p>
+            privacy: this page runs 100% locally in memory in your browser with zero network requests, zero healthkit
+            access, zero analytics, and zero browser storage.
+          </p>
+          <p>
+            built on
+            <a href="https://github.com/bibixx/workoutkit" target="_blank" rel="noopener noreferrer">
+              @bibixx/workoutkit
+            </a>
+            (MIT, Copyright &copy; 2026 Bartosz Legięć). compatibility rules cross-referenced with
+            <a href="https://github.com/javierferrersb/dotworkout" target="_blank" rel="noopener noreferrer">
+              javierferrersb/dotworkout
+            </a>
+            (MIT, Copyright &copy; 2026 Javier Ferrer Sánchez-Barcaiztegui) and
+            <a href="https://developer.apple.com/documentation/workoutkit" target="_blank" rel="noopener noreferrer">
+              apple workoutkit documentation
+            </a>
+            .
+          </p>
+        </div>
+      </details>
+    </div>
+  </div>
+  <script>
+    import { mountWorkoutTool } from "../../plugins/tools/workout/app.ts";
+
+    mountWorkoutTool();
+  </script>
+</Base>
