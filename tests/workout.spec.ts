@@ -3,15 +3,19 @@ import { readFile } from "node:fs/promises";
 import { decode } from "@bibixx/workoutkit/decode";
 import { expect, test } from "@playwright/test";
 
-test("loads /tools/workout/ with zero external requests, zero browser storage, and downloads valid 2300m swim binary", async ({
+test("loads /tools/workout/ with zero external or /api/* requests, zero browser storage, and downloads valid 2300m swim binary", async ({
   page,
 }) => {
   const externalRequests: string[] = [];
+  const apiRequests: string[] = [];
   page.on("request", request => {
     const url = new URL(request.url());
     const baseOrigin = new URL(page.url() === "about:blank" ? request.url() : page.url()).origin;
     if ((url.protocol === "http:" || url.protocol === "https:") && url.origin !== baseOrigin) {
       externalRequests.push(request.url());
+    }
+    if (url.pathname.startsWith("/api/")) {
+      apiRequests.push(request.url());
     }
   });
 
@@ -56,6 +60,7 @@ test("loads /tools/workout/ with zero external requests, zero browser storage, a
   });
 
   expect(externalRequests.filter(url => new URL(url).origin !== pageOrigin)).toEqual([]);
+  expect(apiRequests).toEqual([]);
 });
 
 test("switches to home workout preset and downloads valid home-workout.workout binary", async ({ page }) => {
@@ -154,6 +159,7 @@ test("has zero horizontal overflow at iPhone 390×844 viewport", async ({ page }
   expect(overflowClosed).toBe(true);
 
   await page.getByText("json spec for cli & agents").click();
+  await page.getByText("http api for cli & agents").click();
   await page.getByText("format note & credits").click();
   const overflowOpen = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   expect(overflowOpen).toBe(true);

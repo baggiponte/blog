@@ -4,6 +4,19 @@ import { WORKOUT_JSON_SPEC_DOC } from "../../plugins/tools/workout/schema.ts";
 
 import "../../plugins/tools/tools.css";
 import "../../plugins/tools/workout/style.css";
+
+const WORKOUT_API_CURL_DOC = `# download binary .workout file
+curl -fsS -X POST https://baggiponte.com/api/workout \\
+  -H "Authorization: Bearer $WORKOUT_API_TOKEN" \\
+  -H "Content-Type: application/json" \\
+  --data-binary @workout.json \\
+  -o 2300m-swim.workout
+
+# deterministic json preview (summary, notices, byte size)
+curl -fsS -X POST "https://baggiponte.com/api/workout?format=preview" \\
+  -H "Authorization: Bearer $WORKOUT_API_TOKEN" \\
+  -H "Content-Type: application/json" \\
+  --data-binary @workout.json`;
 ---
 
 <Base title="workout" description="build apple fitness .workout files from structured json in your browser." lang="en">
@@ -112,6 +125,43 @@ import "../../plugins/tools/workout/style.css";
       </details>
 
       <details class="wk-details">
+        <summary>http api for cli &amp; agents</summary>
+        <div class="wk-details-body">
+          <p>
+            this browser page is 100% browser-local and never calls any backend. for scripts, cli tools, and agents
+            (such as dot), the exact same validator and encoder are exposed at the stateless endpoint
+            <code>POST /api/workout</code>.
+          </p>
+          <pre class="wk-spec-pre"><code>{WORKOUT_API_CURL_DOC}</code></pre>
+          <p>
+            <strong>auth &amp; headers:</strong> fail-closed <code>Authorization: Bearer $WORKOUT_API_TOKEN</code>
+            (compatible with cloudflare access service token headers) and <code>Content-Type: application/json</code>.
+            binary responses return <code>Content-Type: application/octet-stream</code>,
+            <code>Content-Disposition: attachment; filename="&lt;slug&gt;.workout"</code>,<code>Content-Length</code>,
+            and
+            <code>X-Workout-Bytes</code>. request deterministic json via
+            <code>?format=preview</code> or explicit <code>Accept: application/json</code> (without <code>*/*</code> or
+            <code>application/octet-stream</code>). every response sets <code>Cache-Control: no-store</code>,
+            <code>X-Content-Type-Options: nosniff</code>, and <code>X-Robots-Tag: noindex, nofollow</code>.
+          </p>
+          <p>
+            <strong>status codes:</strong> <code>200</code> ok, <code>400</code> invalid json/format/schema (with
+            <code>issues</code>), <code>401</code> missing or invalid bearer token, <code>405</code> method not allowed
+            (<code>Allow: POST</code>), <code>413</code> body exceeds 32 KiB, <code>415</code> unsupported media type,
+            <code>429</code> rate limited (<code>Retry-After: 60</code>), <code>503</code> token not configured.
+          </p>
+          <p>
+            <strong>limits:</strong> 32 KiB max request body, 200-character max name and step labels, 50 blocks max, 50
+            steps per block max, 500 total expanded steps max, and 30 requests/minute per ip.
+          </p>
+          <p>
+            <strong>privacy:</strong> stateless in-memory encoding with zero persistence, zero analytics, zero
+            body/header/token logging, zero healthkit access, and zero external outbound calls.
+          </p>
+        </div>
+      </details>
+
+      <details class="wk-details">
         <summary>format note &amp; credits</summary>
         <div class="wk-details-body">
           <p>
@@ -123,8 +173,9 @@ import "../../plugins/tools/workout/style.css";
             <code>time</code> goals and describe exercises, reps, or loads in each step&apos;s <code>label</code>.
           </p>
           <p>
-            privacy: this page runs 100% locally in memory in your browser with zero network requests, zero healthkit
-            access, zero analytics, and zero browser storage.
+            privacy: this browser ui runs 100% locally in memory with zero backend calls, zero healthkit access, zero
+            analytics, and zero browser storage. the optional <code>POST /api/workout</code> endpoint is stateless and
+            never stores or logs workout payloads or credentials.
           </p>
           <p>
             built on
