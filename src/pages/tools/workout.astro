@@ -137,7 +137,7 @@ curl -fsS -X POST "https://baggiponte.com/api/workout?format=preview" \\
             <strong>auth &amp; headers:</strong> fail-closed <code>Authorization: Bearer $WORKOUT_API_TOKEN</code>
             (compatible with cloudflare access service token headers) and <code>Content-Type: application/json</code>.
             binary responses return <code>Content-Type: application/octet-stream</code>,
-            <code>Content-Disposition: attachment; filename="&lt;slug&gt;.workout"</code>,<code>Content-Length</code>,
+            <code>Content-Disposition: attachment; filename="&lt;slug&gt;.workout"</code>, <code>Content-Length</code>,
             and
             <code>X-Workout-Bytes</code>. request deterministic json via
             <code>?format=preview</code> or explicit <code>Accept: application/json</code> (without <code>*/*</code> or

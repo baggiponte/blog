@@ -148,6 +148,18 @@ test("malformed JSON and incompatible goals show clear errors and disable downlo
   await expect(errorList).toContainText("reps");
   await expect(errorList).toContainText('Goal "distance" is not supported');
   await expect(downloadButton).toBeDisabled();
+
+  // Clicking format on compact valid JSON pretty-prints it and shows status confirmation.
+  await editor.fill(
+    JSON.stringify({
+      name: "quick stretch",
+      activity: "yoga",
+      blocks: [{ iterations: 1, steps: [{ purpose: "work", goal: { type: "open" } }] }],
+    }),
+  );
+  await page.getByRole("button", { name: "format" }).click();
+  await expect(page.locator("#status")).toHaveText("formatted json");
+  await expect(downloadButton).toBeEnabled();
 });
 
 test("has zero horizontal overflow at iPhone 390×844 viewport", async ({ page }) => {

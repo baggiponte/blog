@@ -270,6 +270,49 @@ describe("POST /api/workout worker handler", () => {
     assert.equal(cancelled, true);
     assert.ok(pulledChunks < 10, `expected stream to abort early, pulled ${pulledChunks} chunks`);
     assert.equal((await readErrorPayload(viaStream)).error, "payload_too_large");
+
+    // Negative, NaN, or understated Content-Length headers still enforce the streamed 32 KiB body cap.
+    for (const badLength of ["-1", "not-a-number", "10"]) {
+      let count = 0;
+      const oversizedStream = new ReadableStream<Uint8Array>({
+        pull(controller) {
+          count += 1;
+          if (count <= 10) {
+            controller.enqueue(chunk);
+          } else {
+            controller.close();
+          }
+        },
+      });
+      const response = await handleWorkoutApi(makePostRequest(oversizedStream, { contentLength: badLength }), env);
+      assert.equal(response.status, 413, `expected 413 for Content-Length: ${badLength}`);
+      assertSecurityHeaders(response);
+      assert.equal((await readErrorPayload(response)).error, "payload_too_large");
+    }
+  });
+
+  test("accepts case-insensitive Bearer scheme and sanitizes Content-Disposition filenames", async () => {
+    const env: WorkoutApiEnv = { WORKOUT_API_TOKEN: TEST_TOKEN };
+    const maliciousNameSpec = {
+      ...SWIM_2300M_PRESET.spec,
+      name: 'evil"\r\n; filename="pwned.exe',
+    };
+
+    const request = new Request("https://baggiponte.com/api/workout", {
+      method: "POST",
+      headers: {
+        Authorization: `bearer ${TEST_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(maliciousNameSpec),
+    });
+
+    const response = await handleWorkoutApi(request, env);
+    assert.equal(response.status, 200);
+    assertSecurityHeaders(response);
+    const disposition = response.headers.get("Content-Disposition") ?? "";
+    assert.equal(disposition, 'attachment; filename="evil-filename-pwned-exe.workout"');
+    assert.equal(/[\r\n]/.test(disposition), false);
   });
 
   test("returns 400 for malformed JSON, empty body, unknown ?format, and incompatible workouts", async () => {

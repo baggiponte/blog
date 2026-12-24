@@ -446,8 +446,8 @@ export function mountWorkoutTool(): void {
     try {
       const parsed: unknown = JSON.parse(els.editor.value);
       els.editor.value = `${JSON.stringify(parsed, null, 2)}\n`;
-      els.status.textContent = "formatted json";
       validateAndRender();
+      els.status.textContent = "formatted json";
     } catch {
       validateAndRender();
     }
