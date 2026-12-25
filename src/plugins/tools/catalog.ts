@@ -17,4 +17,9 @@ export const tools: Tool[] = [
     name: "preferiresti",
     description: "turn a would-you-rather dilemma into a 1080×1920 story with a gradient background.",
   },
+  {
+    slug: "workout",
+    name: "workout",
+    description: "build apple fitness .workout files from structured json in your browser.",
+  },
 ];

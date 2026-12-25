@@ -190,6 +190,9 @@ importers:
       '@baggiponte/design':
         specifier: workspace:*
         version: link:packages/design
+      '@bibixx/workoutkit':
+        specifier: 0.2.0
+        version: 0.2.0
       '@fontsource-variable/bricolage-grotesque':
         specifier: 5.3.0
         version: 5.3.0
@@ -614,6 +617,10 @@ packages:
   '@babel/types@8.1.5':
     resolution: {integrity: sha512-mhkINmhKZEvtLntIA9t/ZT1x+1ESsywcPqoJz8gYfJLyn7R4MPiJrXTWb0u6dC0l3ztVmZTUirvs6GpIRq1StQ==}
     engines: {node: ^22.18.0 || >=24.11.0}
+
+  '@bibixx/workoutkit@0.2.0':
+    resolution: {integrity: sha512-b0tPGG3dT3tXhE7waoG4VOGML9kfHprudvw185Ho4KrEC4zD6ft1ebfi0isDVyxYgMM+r2RPfy8tqDzcBJJ/+g==}
+    engines: {node: '>=18'}
 
   '@braintree/sanitize-url@7.1.2':
     resolution: {integrity: sha512-jigsZK+sMF/cuiB7sERuo9V7N9jx+dhmHHnQyDSVdpZwVutaBu7WvNYqMDLSgFgfB30n452TP3vjDAvFC973mA==}
@@ -5915,6 +5922,8 @@ snapshots:
     dependencies:
       '@babel/helper-string-parser': 8.1.5
       '@babel/helper-validator-identifier': 8.1.5
+
+  '@bibixx/workoutkit@0.2.0': {}
 
   '@braintree/sanitize-url@7.1.2': {}
 

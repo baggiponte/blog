@@ -22,7 +22,11 @@ export default defineConfig({
         webServer: {
           // `cf dev` would start Astro's dev server; this serves the production build in dist/ instead.
           command: "pnpm exec cf-wrangler dev --port 8790",
-          env: { CLOUDFLARE_CF_AUTH: "true" },
+          env: {
+            CLOUDFLARE_CF_AUTH: "true",
+            CLOUDFLARE_INCLUDE_PROCESS_ENV: "true",
+            WORKOUT_API_TOKEN: process.env.WORKOUT_API_TOKEN || "playwright-local-workout-token",
+          },
           url: local,
           reuseExistingServer: !process.env.CI,
         },
