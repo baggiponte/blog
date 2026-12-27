@@ -4,6 +4,7 @@ import { parseSearchIndex, type SearchEntry } from "../src/lib/search.ts";
 import { forEachConcurrent } from "./concurrent.ts";
 
 const HTTP_CONCURRENCY = 8;
+const CANONICAL_ORIGIN = "https://baggianate.com";
 
 // Extracts a <meta> tag's content attribute from raw HTML (matching what link-preview crawlers read).
 function metaContent(html: string, attr: "property" | "name", key: string): string | null {
@@ -109,9 +110,11 @@ test("a directory without its slash redirects permanently, and unknown posts are
 // scripts without errors, and links only to pages that exist, at their final address.
 test("every page in the sitemap loads cleanly and links only to pages that exist", async ({ page, request }) => {
   const locs = async (path: string): Promise<string[]> =>
-    [...(await (await request.get(path)).text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(
-      ([, loc]) => new URL(loc ?? "").pathname,
-    );
+    [...(await (await request.get(path)).text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, loc]) => {
+      const url = new URL(loc ?? "");
+      expect(url.origin, loc).toBe(CANONICAL_ORIGIN);
+      return url.pathname;
+    });
   const pages = (await Promise.all((await locs("/sitemap-index.xml")).map(locs))).flat();
   expect(pages).toContain("/");
 
@@ -121,6 +124,7 @@ test("every page in the sitemap loads cleanly and links only to pages that exist
   for (const path of pages) {
     expect((await page.goto(path))?.status(), path).toBe(200);
     await expect(page, path).toHaveTitle(/(^| · )luca baggi's blog$/);
+    await expect(page.locator('link[rel="canonical"]'), path).toHaveAttribute("href", `${CANONICAL_ORIGIN}${path}`);
     await expect(page.locator("main"), path).not.toBeEmpty();
     for (const href of await page.locator('a[href^="/"]').evaluateAll(as => as.map(a => a.getAttribute("href")))) {
       links.add(new URL(href ?? "", page.url()).pathname);
@@ -190,9 +194,22 @@ test("every post's link preview is a card-sized PNG the site serves", async ({ r
     if (image === null) {
       throw new Error(`${post.url} has no og:image`);
     }
+    const imageUrl = new URL(image);
+    expect(imageUrl.origin, post.url).toBe(CANONICAL_ORIGIN);
     // og:image points at the live site, so fetch its path from the server under test.
-    const response = await request.get(new URL(image).pathname);
+    const response = await request.get(imageUrl.pathname);
     expect(response.ok(), image).toBe(true);
     expect(response.headers()["content-type"]).toBe("image/png");
   });
+});
+
+test("rss feed links use the canonical baggianate.com origin", async ({ request }) => {
+  const response = await request.get("/rss.xml");
+  expect(response.status()).toBe(200);
+  const xml = await response.text();
+  const links = [...xml.matchAll(/<link>([^<]+)<\/link>/g)].map(([, link]) => link ?? "");
+  expect(links.length).toBeGreaterThan(1);
+  for (const link of links) {
+    expect(new URL(link).origin, link).toBe(CANONICAL_ORIGIN);
+  }
 });

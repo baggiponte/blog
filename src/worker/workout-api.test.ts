@@ -145,7 +145,7 @@ function makePostRequest(
   if (body instanceof ReadableStream) {
     init.duplex = "half";
   }
-  return new Request(options?.url ?? "https://baggiponte.com/api/workout", init);
+  return new Request(options?.url ?? "https://baggianate.com/api/workout", init);
 }
 
 describe("POST /api/workout worker handler", () => {
@@ -166,7 +166,7 @@ describe("POST /api/workout worker handler", () => {
     const cases: Request[] = [
       makePostRequest(JSON.stringify(SWIM_2300M_PRESET.spec), { token: null }),
       makePostRequest(JSON.stringify(SWIM_2300M_PRESET.spec), { token: "wrong-token" }),
-      new Request("https://baggiponte.com/api/workout", {
+      new Request("https://baggianate.com/api/workout", {
         method: "POST",
         headers: {
           Authorization: "Basic dXNlcjpwYXNz",
@@ -215,7 +215,7 @@ describe("POST /api/workout worker handler", () => {
   });
 
   test("returns 405 with Allow: POST for non-POST methods", async () => {
-    const request = new Request("https://baggiponte.com/api/workout", { method: "GET" });
+    const request = new Request("https://baggianate.com/api/workout", { method: "GET" });
     const response = await handleWorkoutApi(request, { WORKOUT_API_TOKEN: TEST_TOKEN });
     assert.equal(response.status, 405);
     assert.equal(response.headers.get("Allow"), "POST");
@@ -298,7 +298,7 @@ describe("POST /api/workout worker handler", () => {
       name: 'evil"\r\n; filename="pwned.exe',
     };
 
-    const request = new Request("https://baggiponte.com/api/workout", {
+    const request = new Request("https://baggianate.com/api/workout", {
       method: "POST",
       headers: {
         Authorization: `bearer ${TEST_TOKEN}`,
@@ -331,7 +331,7 @@ describe("POST /api/workout worker handler", () => {
 
     const badFormat = await handleWorkoutApi(
       makePostRequest(JSON.stringify(SWIM_2300M_PRESET.spec), {
-        url: "https://baggiponte.com/api/workout?format=xml",
+        url: "https://baggianate.com/api/workout?format=xml",
       }),
       env,
     );
@@ -424,11 +424,11 @@ describe("POST /api/workout worker handler", () => {
     const payload = JSON.stringify(SWIM_2300M_PRESET.spec);
 
     const first = await handleWorkoutApi(
-      makePostRequest(payload, { url: "https://baggiponte.com/api/workout?format=preview" }),
+      makePostRequest(payload, { url: "https://baggianate.com/api/workout?format=preview" }),
       env,
     );
     const second = await handleWorkoutApi(
-      makePostRequest(payload, { url: "https://baggiponte.com/api/workout?format=preview" }),
+      makePostRequest(payload, { url: "https://baggianate.com/api/workout?format=preview" }),
       env,
     );
     const viaAccept = await handleWorkoutApi(makePostRequest(payload, { accept: "application/json" }), env);
@@ -494,7 +494,7 @@ describe("worker entrypoint router", () => {
     for (const path of ["/api/workout", "/api/workout/"]) {
       const response = await worker.fetch(
         makePostRequest(JSON.stringify(SWIM_2300M_PRESET.spec), {
-          url: `https://baggiponte.com${path}?format=preview`,
+          url: `https://baggianate.com${path}?format=preview`,
         }),
         env,
       );
@@ -504,7 +504,7 @@ describe("worker entrypoint router", () => {
       assert.equal(body.filename, "2300m-swim.workout");
     }
 
-    const unknown = await worker.fetch(new Request("https://baggiponte.com/api/unknown", { method: "POST" }), env);
+    const unknown = await worker.fetch(new Request("https://baggianate.com/api/unknown", { method: "POST" }), env);
     assert.equal(unknown.status, 404);
     assertSecurityHeaders(unknown);
     const body = await readErrorPayload(unknown);
