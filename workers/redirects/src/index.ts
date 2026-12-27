@@ -1,11 +1,11 @@
-// The old subdomains, now pages of baggiponte.com. One Worker answers for all of them, so there's a single place
+// The old subdomains, now pages of baggianate.com. One Worker answers for all of them, so there's a single place
 // that knows where the old addresses went.
 
 // The tools still on the blog: their old addresses keep their path under /tools/.
 const tools = new Set(["formatter", "preferiresti"]);
 
 export function destination(url: URL): string {
-  const blog = "https://baggiponte.com";
+  const blog = "https://baggianate.com";
   if (url.hostname === "talks.baggiponte.com") {
     // decks, slides and their assets all moved as they were
     return `${blog}/talks${url.pathname}${url.search}`;
