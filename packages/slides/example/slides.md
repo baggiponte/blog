@@ -36,7 +36,7 @@ a subtitle in the muted ink
 - the blog's ivory paper and warm accent, in light and dark
 - Bricolage Grotesque headings, Instrument Sans text
 - <mark>highlighted words</mark> and `inline code`, as in posts
-- [links](https://baggiponte.com) underlined in the accent
+- [links](https://baggianate.com) underlined in the accent
 
 > a quote sits on an accent rule, in the muted ink.
 

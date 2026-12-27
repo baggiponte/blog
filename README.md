@@ -2,7 +2,7 @@
 
 ## Deploy
 
-Production is the Cloudflare Worker `blog` on `baggiponte.com` and `www.baggiponte.com`, deployed by Workers Builds on every push to `main`. Its build settings live in the Cloudflare dashboard:
+Production is the Cloudflare Worker `blog` on `baggianate.com` and `www.baggianate.com`, deployed by Workers Builds on every push to `main`. Its build settings live in the Cloudflare dashboard:
 
 | setting                      | value                                       |
 | ---------------------------- | ------------------------------------------- |

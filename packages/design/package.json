@@ -1,7 +1,7 @@
 {
   "name": "@baggiponte/design",
   "version": "0.1.0",
-  "description": "The colours, fonts and code themes of baggiponte.com, as CSS variables and as JSON",
+  "description": "The colours, fonts and code themes of baggianate.com, as CSS variables and as JSON",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/baggiponte/blog.git",
