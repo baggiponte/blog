@@ -6,7 +6,7 @@ export default defineConfig({
     name: "blog",
     entrypoint: "./src/worker/index.ts",
     compatibilityDate: "2026-10-24",
-    domains: ["baggiponte.com", "www.baggiponte.com"],
+    domains: ["baggianate.com", "www.baggianate.com", "baggiponte.com", "www.baggiponte.com"],
     workersDev: false,
     previewUrls: false,
     assets: {

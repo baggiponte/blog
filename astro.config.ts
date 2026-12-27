@@ -7,7 +7,7 @@ import { fontsource } from "./src/plugins/fonts/fontsource.ts";
 import { permanentRedirects } from "./src/plugins/redirects/integration.ts";
 
 export default defineConfig({
-  site: "https://baggiponte.com",
+  site: "https://baggianate.com",
   trailingSlash: "always",
   // Astro runs their build hooks in this order: permanentRedirects() comes after decks() so the decks get theirs.
   integrations: [sitemap(), decks(), permanentRedirects()],

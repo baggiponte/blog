@@ -1,6 +1,6 @@
 # @baggiponte/design
 
-The colours, fonts and code themes of [baggiponte.com](https://baggiponte.com): the blog, its slides and anything else that should look like them. The look is "wink refined": ivory paper, one pastel-warm accent, chunky display type, thin rules.
+The colours, fonts and code themes of [baggianate.com](https://baggianate.com): the blog, its slides and anything else that should look like them. The look is "wink refined": ivory paper, one pastel-warm accent, chunky display type, thin rules.
 
 - `tokens.json` is the source: light and dark colours, font stacks and the Shiki themes for code.
 - `tokens.css` is generated from it: the light colours and fonts on `:root`, the dark ones under `:root[data-theme="dark"]` and `:root.dark` (Slidev's dark mode).

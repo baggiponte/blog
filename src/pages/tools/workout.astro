@@ -6,14 +6,14 @@ import "../../plugins/tools/tools.css";
 import "../../plugins/tools/workout/style.css";
 
 const WORKOUT_API_CURL_DOC = `# download binary .workout file
-curl -fsS -X POST https://baggiponte.com/api/workout \\
+curl -fsS -X POST https://baggianate.com/api/workout \\
   -H "Authorization: Bearer $WORKOUT_API_TOKEN" \\
   -H "Content-Type: application/json" \\
   --data-binary @workout.json \\
   -o 2300m-swim.workout
 
 # deterministic json preview (summary, notices, byte size)
-curl -fsS -X POST "https://baggiponte.com/api/workout?format=preview" \\
+curl -fsS -X POST "https://baggianate.com/api/workout?format=preview" \\
   -H "Authorization: Bearer $WORKOUT_API_TOKEN" \\
   -H "Content-Type: application/json" \\
   --data-binary @workout.json`;
