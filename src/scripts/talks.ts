@@ -53,6 +53,22 @@ const highlight = (section: HTMLElement, show: Show, { linger = 0 } = {}) => {
     pinned = mark && key(mark) !== key(pinned) ? mark : null;
     show(pinned);
   });
+  section.addEventListener("keydown", event => {
+    if (event.key !== "Enter" && event.key !== " ") {
+      return;
+    }
+    const target = targetOf(event);
+    if (target === null || target.closest("a, button, .card")) {
+      return;
+    }
+    const mark = target.closest<HTMLElement>("li[data-talk]");
+    if (mark === null) {
+      return;
+    }
+    event.preventDefault();
+    pinned = key(mark) !== key(pinned) ? mark : null;
+    show(pinned);
+  });
   window.addEventListener("keydown", event => {
     if (event.key !== "Escape") {
       return;

@@ -99,7 +99,7 @@ function renderTimeline({ talks, editions }: Catalog): Html {
       <h2>${year}<span>${count(ofYear(year).length)}</span></h2>
       <ol>${ofYear(year).map(
         edition => html`
-          <li data-talk="${edition.talk}">${time(edition.date)}<span><span class="talk">${titleOf(edition)}</span>${venueLabel(edition.venue)}</span></li>`,
+          <li data-talk="${edition.talk}" tabindex="0">${time(edition.date)}<span><span class="talk">${titleOf(edition)}</span>${venueLabel(edition.venue)}</span></li>`,
       )}
       </ol>`,
   );
@@ -148,7 +148,7 @@ function renderMap({ editions, cities }: Catalog, land: string): Html {
       <h2>${city}<span>${count(ofCity(city).length)}</span></h2>
       <ol>${ofCity(city).map(
         edition => html`
-          <li data-talk="${edition.talk}" data-city="${city}">${time(edition.date)}<span><span class="talk">${titleOf(edition)}</span>${venueLabel(edition.venue)}</span></li>`,
+          <li data-talk="${edition.talk}" data-city="${city}" tabindex="0">${time(edition.date)}<span><span class="talk">${titleOf(edition)}</span>${venueLabel(edition.venue)}</span></li>`,
       )}
       </ol>`,
   );
