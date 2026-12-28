@@ -15,7 +15,7 @@ The visual language of `baggianate.com` lives in `packages/design/tokens.json` (
   - **`blog` (Astro)**: imports `@baggiponte/design/tokens.css` and maps `--sans` / `--display` to Astro's preloaded, metric-matched webfont variables.
   - **`moka` (Vite / Tauri)**: imports `tokens.css`, `fonts.css`, and `base.css` (or `tokens.css?raw` for isolated previews).
   - **`brag` & `expenses` (plain static Cloudflare Workers)**: copy `tokens.css` (and optionally `base.css`) into static assets and load via `<link>` with no bundler.
-  - **`@baggiponte/slides` (Slidev)**: consumes `tokens.css`, `fonts.css`, and `tokens.json` (`setup/shiki.ts`) with projector-scaled typography, layouts (`cover`, `default`, `code`, `quote`, `section`), tables, and token-driven SVG charts. See `packages/slides/README.md`.
+  - **`@baggiponte/slides` (Slidev)**: consumes `tokens.css`, `fonts.css`, and `tokens.json` (`setup/shiki.ts`) with projector-scaled typography, layouts (`cover`, `default`, `code`, `quote`, `section`), tables, and token-driven SVG charts. It currently stays `"private": true` in this monorepo (`"@baggiponte/design": "workspace:*"`) for internal decks (`just talk <slug>`); external repos can reuse it today via packed tarballs (`pnpm --filter @baggiponte/design pack` + `pnpm --filter @baggiponte/slides pack`, with `@slidev/cli` and the two Fontsource packages from npm/cache) or a local path, and publishing it later only requires publishing the matching `@baggiponte/design` version first and removing `"private": true` while keeping `"files"` scoped to the theme surface. See `packages/slides/README.md`.
 
 See `packages/design/README.md` for copy-paste adoption snippets and versioning/release details (`publish-design.yaml` publishes via npm OIDC when a version bump in `packages/design/package.json` merges to `main`).
 
@@ -51,7 +51,7 @@ A small, explicit allowlist in `scripts/design-tokens.test.ts` preserves authent
 ## Guardrails & Verification
 
 - `scripts/design-tokens.test.ts` fails if any `src/**/*.css` introduces hardcoded colour literals or raw `font-family` declarations outside the allowlist above.
-- `scripts/design-package.test.ts` packs `@baggiponte/design` locally, validates exact exports, MIT license, unpacked size (`< 15 KB`, zero font binaries), static/bundler consumer compatibility, and single-source-of-truth token propagation across `blog` and `@baggiponte/slides`.
+- `scripts/design-package.test.ts` packs `@baggiponte/design`, validates exact exports, dynamic manifest version, MIT license, and unpacked size (`< 15 KB`, zero font binaries), installs the `.tgz` offline into an isolated `os.tmpdir()` consumer to verify bare-specifier `exports` resolution, ESM JSON import, unexported-path rejection, and a real Vite CSS bundle, and verifies single-source-of-truth token propagation across `blog` and `@baggiponte/slides`.
 - `packages/design/src/css.test.ts` checks `tokens.json` ↔ `tokens.css` sync, light/dark parity, `base.css`/`fonts.css` invariants, and WCAG 2.1 contrast ratios.
 - Playwright specs (`tests/blog.spec.ts`, `tests/talks.spec.ts`, `tests/tools.spec.ts`, `tests/workout.spec.ts`) verify focus rings, modal focus restoration, mobile header target sizes, formatter copy toast, keyboard talk highlighting, workout `aria-invalid`, and dark-mode `#copySpecBtn` contrast.
 - Run `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`, `pnpm build`, `pnpm build:slides-theme`, and `pnpm test` before merging.

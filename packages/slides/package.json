@@ -1,5 +1,6 @@
 {
   "name": "@baggiponte/slides",
+  "version": "0.1.0",
   "private": true,
   "description": "The blog's palette, type and code blocks for Slidev decks",
   "keywords": [
@@ -7,6 +8,13 @@
     "slidev-theme"
   ],
   "license": "MIT",
+  "files": [
+    "layouts",
+    "setup",
+    "styles",
+    "slide-bottom.vue",
+    "README.md"
+  ],
   "dependencies": {
     "@baggiponte/design": "workspace:*",
     "@fontsource-variable/bricolage-grotesque": "5.3.0",
