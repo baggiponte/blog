@@ -179,3 +179,52 @@ test("has zero horizontal overflow at iPhone 390×844 viewport", async ({ page }
   const overflowOpen = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   expect(overflowOpen).toBe(true);
 });
+
+function parseRgb(css: string): [number, number, number] {
+  const match = /rgb\((\d+),\s*(\d+),\s*(\d+)\)/.exec(css);
+  expect(match).not.toBeNull();
+  return [Number(match?.[1]), Number(match?.[2]), Number(match?.[3])];
+}
+
+function relativeLuminance([r, g, b]: [number, number, number]): number {
+  const [lr, lg, lb] = [r, g, b].map(channel => {
+    const s = channel / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * (lr ?? 0) + 0.7152 * (lg ?? 0) + 0.0722 * (lb ?? 0);
+}
+
+test("copySpecBtn immediately uses dark --muted contrast after toggling dark mode while details is closed", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/tools/workout/");
+
+  // Toggle dark mode while the JSON spec <details> section is still closed.
+  await page.getByRole("button", { name: "toggle dark mode" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+  // Open <details> and immediately inspect #copySpecBtn computed colours (before any 140ms transition could settle).
+  await page.getByText("json spec for cli & agents").click();
+  const sample = await page.evaluate(() => {
+    const button = document.querySelector("#copySpecBtn");
+    const details = button?.closest("details");
+    if (!(button instanceof HTMLElement) || !(details instanceof HTMLElement)) {
+      return null;
+    }
+    const fg = getComputedStyle(button).color;
+    const bg = getComputedStyle(details).backgroundColor;
+    const expectedMuted = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim();
+    return { fg, bg, expectedMuted };
+  });
+
+  expect(sample).not.toBeNull();
+  // Dark --muted (#a8a18f) must apply immediately, never stale light #6c6656 (rgb(108, 102, 86)).
+  expect(sample?.fg).toBe("rgb(168, 161, 143)");
+  expect(sample?.expectedMuted).toBe("#a8a18f");
+
+  const fgLum = relativeLuminance(parseRgb(sample?.fg ?? ""));
+  const bgLum = relativeLuminance(parseRgb(sample?.bg ?? ""));
+  const ratio = (Math.max(fgLum, bgLum) + 0.05) / (Math.min(fgLum, bgLum) + 0.05);
+  expect(ratio).toBeGreaterThanOrEqual(4.5);
+});
