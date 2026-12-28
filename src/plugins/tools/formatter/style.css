@@ -108,10 +108,7 @@
     box-shadow var(--duration-fast) ease;
 }
 .card:focus-within {
-  border-color: var(--accent);
-  box-shadow:
-    var(--shadow-sm),
-    0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+  border-color: var(--rule);
 }
 
 #editor {
