@@ -121,3 +121,16 @@ test("the map shows before the page's script runs, so nothing below it jumps", a
   await expect(page.locator(".talks > .map")).toBeVisible();
   await context.close();
 });
+
+test("map talk rows can be highlighted and cleared from the keyboard", async ({ page }) => {
+  await page.goto("/talks/");
+  const row = page.locator(".map li[data-talk]").first();
+  const talk = await row.getAttribute("data-talk");
+  const expectedCount = await page.locator(`.map li[data-talk="${talk}"]`).count();
+
+  await row.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".map li.on")).toHaveCount(expectedCount);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".map li.on")).toHaveCount(0);
+});
