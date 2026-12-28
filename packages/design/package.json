@@ -2,6 +2,7 @@
   "name": "@baggiponte/design",
   "version": "0.1.0",
   "description": "The colours, fonts and code themes of baggianate.com, as CSS variables and as JSON",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/baggiponte/blog.git",
@@ -9,14 +10,30 @@
   },
   "files": [
     "tokens.css",
-    "tokens.json"
+    "tokens.json",
+    "base.css",
+    "fonts.css"
   ],
   "type": "module",
   "exports": {
     "./tokens.css": "./tokens.css",
-    "./tokens.json": "./tokens.json"
+    "./tokens.json": "./tokens.json",
+    "./base.css": "./base.css",
+    "./fonts.css": "./fonts.css"
   },
   "scripts": {
     "build": "node src/build.ts"
+  },
+  "peerDependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.0.0",
+    "@fontsource-variable/instrument-sans": "^5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@fontsource-variable/bricolage-grotesque": {
+      "optional": true
+    },
+    "@fontsource-variable/instrument-sans": {
+      "optional": true
+    }
   }
 }

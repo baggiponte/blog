@@ -1,13 +1,30 @@
 # design system
 
-The visual language of `baggianate.com` lives in `packages/design/tokens.json` (`@baggiponte/design`), which generates `packages/design/tokens.css` via `node packages/design/src/build.ts`. All site stylesheets (`src/styles/`, `src/plugins/`) consume those custom properties rather than hard-coding colours or font stacks.
+The visual language of `baggianate.com` lives in `packages/design/tokens.json` (`@baggiponte/design`), which generates `packages/design/tokens.css` via `node packages/design/src/build.ts`. All site stylesheets (`src/styles/`, `src/plugins/`) and the Slidev theme (`packages/slides/`) consume those custom properties rather than hard-coding colours or font stacks.
+
+## Package Boundary & Adapters
+
+`@baggiponte/design` stays minimal and framework-agnostic while each host keeps its own layout and density adapter:
+
+- **`@baggiponte/design`** (`packages/design/`):
+  - `./tokens.css` — pure CSS custom properties on `:root` and `:root[data-theme="dark"], :root.dark` (no resets, no `@import`).
+  - `./tokens.json` — structured source for build tools, Shiki themes, OG image renderers, and chart config.
+  - `./base.css` — opt-in minimal editorial base (`box-sizing`, paper/ink/font, `body` margin, `:focus-visible`, `::selection`, `prefers-reduced-motion`).
+  - `./fonts.css` — opt-in Fontsource imports backed by optional `peerDependencies` (zero `.woff2` binaries bundled into `@baggiponte/design`).
+- **Host adapters**:
+  - **`blog` (Astro)**: imports `@baggiponte/design/tokens.css` and maps `--sans` / `--display` to Astro's preloaded, metric-matched webfont variables.
+  - **`moka` (Vite / Tauri)**: imports `tokens.css`, `fonts.css`, and `base.css` (or `tokens.css?raw` for isolated previews).
+  - **`brag` & `expenses` (plain static Cloudflare Workers)**: copy `tokens.css` (and optionally `base.css`) into static assets and load via `<link>` with no bundler.
+  - **`@baggiponte/slides` (Slidev)**: consumes `tokens.css`, `fonts.css`, and `tokens.json` (`setup/shiki.ts`) with projector-scaled typography, layouts (`cover`, `default`, `code`, `quote`, `section`), tables, and token-driven SVG charts. It currently stays `"private": true` in this monorepo (`"@baggiponte/design": "workspace:*"`) for internal decks (`just talk <slug>`); external repos can reuse it today via packed tarballs (`pnpm --filter @baggiponte/design pack` + `pnpm --filter @baggiponte/slides pack`, with `@slidev/cli` and the two Fontsource packages from npm/cache) or a local path, and publishing it later only requires publishing the matching `@baggiponte/design` version first and removing `"private": true` while keeping `"files"` scoped to the theme surface. See `packages/slides/README.md`.
+
+See `packages/design/README.md` for copy-paste adoption snippets and versioning/release details (`publish-design.yaml` publishes via npm OIDC when a version bump in `packages/design/package.json` merges to `main`).
 
 ## Token Architecture
 
 Edit `packages/design/tokens.json`, run `node packages/design/src/build.ts`, and commit both files. `packages/design/src/css.test.ts` fails if `tokens.css` drifts from `tokens.json` or if dark mode omits any light token.
 
 - **Palette (`color.light` / `color.dark`)**: `--paper`, `--ink`, `--muted`, `--line` (hairlines), `--rule` (interactive borders and section rules), `--accent`, `--mark`, `--code-bg`, `--code-line`, `--code-muted`, plus semantic tokens `--on-accent`, `--ok`, `--danger`, `--backdrop`, and elevation shadows `--shadow-sm`, `--shadow-md`, `--shadow-lg`.
-- **Typography (`font`)**: `--sans` (Instrument Sans Variable), `--display` (Bricolage Grotesque Variable), `--mono` (system monospace stack). Astro's font config (`astro.config.ts`) maps `--sans` and `--display` to metric-matched preloaded webfont variables while keeping `--mono` intact.
+- **Typography (`font`)**: `--sans` (Instrument Sans Variable), `--display` (Bricolage Grotesque Variable), `--mono` (system monospace stack).
 - **Spacing (`space`)**: 4px rhythm (`--space-1` 4px through `--space-24` 96px).
 - **Layout (`layout`)**: `--container-max` (1100px), `--container-reading` (`clamp(560px, 60vw, 760px)`), `--gutter-desktop` (32px), `--gutter-mobile` (16px).
 - **Borders & Radii (`border`, `radius`)**: `--border-width` (1px), `--border-width-strong` (2px); `--radius-sm` (6px), `--radius-md` (10px), `--radius-lg` (16px), `--radius-pill` (999px).
@@ -34,6 +51,7 @@ A small, explicit allowlist in `scripts/design-tokens.test.ts` preserves authent
 ## Guardrails & Verification
 
 - `scripts/design-tokens.test.ts` fails if any `src/**/*.css` introduces hardcoded colour literals or raw `font-family` declarations outside the allowlist above.
-- `packages/design/src/css.test.ts` checks `tokens.json` ↔ `tokens.css` sync and light/dark parity.
-- Playwright specs (`tests/blog.spec.ts`, `tests/talks.spec.ts`, `tests/tools.spec.ts`, `tests/workout.spec.ts`) verify focus rings, modal focus restoration, mobile header target sizes, formatter copy toast, keyboard talk highlighting, and workout `aria-invalid` behaviour.
-- Run `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`, `pnpm build`, and `pnpm test` before merging.
+- `scripts/design-package.test.ts` packs `@baggiponte/design`, validates exact exports, dynamic manifest version, MIT license, and unpacked size (`< 15 KB`, zero font binaries), installs the `.tgz` offline into an isolated `os.tmpdir()` consumer to verify bare-specifier `exports` resolution, ESM JSON import, unexported-path rejection, and a real Vite CSS bundle, and verifies single-source-of-truth token propagation across `blog` and `@baggiponte/slides`.
+- `packages/design/src/css.test.ts` checks `tokens.json` ↔ `tokens.css` sync, light/dark parity, `base.css`/`fonts.css` invariants, and WCAG 2.1 contrast ratios.
+- Playwright specs (`tests/blog.spec.ts`, `tests/talks.spec.ts`, `tests/tools.spec.ts`, `tests/workout.spec.ts`) verify focus rings, modal focus restoration, mobile header target sizes, formatter copy toast, keyboard talk highlighting, workout `aria-invalid`, and dark-mode `#copySpecBtn` contrast.
+- Run `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`, `pnpm build`, `pnpm build:slides-theme`, and `pnpm test` before merging.

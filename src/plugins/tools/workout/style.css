@@ -98,6 +98,14 @@
   transform: none;
 }
 
+details:not([open]) .wk-pill-btn {
+  transition: none;
+}
+
+.wk-details .wk-pill-btn {
+  transition: transform var(--duration-fast) ease;
+}
+
 .wk-pill-btn:focus-visible,
 .wk-select:focus-visible,
 .wk-textarea:focus-visible,

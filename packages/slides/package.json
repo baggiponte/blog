@@ -1,12 +1,24 @@
 {
   "name": "@baggiponte/slides",
+  "version": "0.1.0",
   "private": true,
   "description": "The blog's palette, type and code blocks for Slidev decks",
   "keywords": [
+    "slidev",
     "slidev-theme"
   ],
+  "license": "MIT",
+  "files": [
+    "layouts",
+    "setup",
+    "styles",
+    "slide-bottom.vue",
+    "README.md"
+  ],
   "dependencies": {
-    "@baggiponte/design": "workspace:*"
+    "@baggiponte/design": "workspace:*",
+    "@fontsource-variable/bricolage-grotesque": "5.3.0",
+    "@fontsource-variable/instrument-sans": "5.3.0"
   },
   "engines": {
     "slidev": ">=53.0.0"
@@ -17,6 +29,7 @@
     "defaults": {
       "fonts": {
         "sans": "Instrument Sans Variable",
+        "serif": "Bricolage Grotesque Variable",
         "mono": "SF Mono,JetBrains Mono,Menlo",
         "provider": "none"
       }
