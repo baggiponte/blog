@@ -3,7 +3,7 @@
    episodes; a video is a screen with a play button. */
 .player {
   --sleeve: 112px;
-  margin: 32px 0;
+  margin: var(--space-8) 0;
 }
 /* The picture sits in a slot as wide for every type (a sleeve and its record, a stack of episodes, a screen), so
    titles line up from one card to the next. */
@@ -11,27 +11,29 @@
   display: grid;
   grid-template-columns: calc(var(--sleeve) * 1.4) minmax(0, 1fr);
   align-items: center;
-  gap: 22px;
+  gap: var(--space-5);
   padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--radius-lg);
   color: var(--ink);
   text-decoration: none;
-  transition: border-color 0.2s;
+  transition: border-color var(--duration-base);
 }
 .prose .player-card {
   text-decoration: none;
 }
-.prose .player-card:hover {
-  color: var(--ink);
+@media (hover: hover) {
+  .prose .player-card:hover {
+    color: var(--ink);
+  }
 }
 .player[data-type="podcast"] .player-card {
   /* room for the two episodes stacked behind the cover */
-  padding-top: 22px;
+  padding-top: var(--space-6);
 }
 .player-card:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: var(--focus-width) solid var(--accent);
+  outline-offset: var(--focus-offset);
 }
 .sleeve {
   position: relative;
@@ -41,36 +43,32 @@
 }
 .player .sleeve img {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-base);
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 6px;
-  outline: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  outline: var(--border-width) solid var(--line);
   outline-offset: -1px;
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.08),
-    0 8px 24px -10px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow-sm);
 }
 /* No cover yet: a small illustration in the same dusk palette for each type, drawn here rather than shipped as
    files. A song is a sun setting over the sea, a podcast a broadcast rising from the horizon, a video a sunset behind
    the mountains. Like a real cover, it keeps its colours in both themes. */
 .sleeve .blank {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-base);
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: #1c2537
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23232c45'/%3E%3Cstop offset='.5' stop-color='%236a4a5c'/%3E%3Cstop offset='1' stop-color='%23e58a5a'/%3E%3C/linearGradient%3E%3C/defs%3E %3Crect width='100' height='68' fill='url(%23s)'/%3E%3Ccircle cx='50' cy='64' r='27' fill='%23f7bd76'/%3E %3Crect y='68' width='100' height='32' fill='%231c2537'/%3E %3Cpath d='M0 75h100M0 82h100M0 89h100M0 96h100' stroke='%2333415c' stroke-width='1.2'/%3E %3Cpath d='M34 72h32M40 79h20M45 86h10' stroke='%23e58a5a' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")
     center / cover no-repeat;
-  outline: 1px solid var(--line);
+  outline: var(--border-width) solid var(--line);
   outline-offset: -1px;
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.08),
-    0 8px 24px -10px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow-sm);
 }
 .player[data-type="podcast"] .sleeve .blank {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23232c45'/%3E%3Cstop offset='.5' stop-color='%236a4a5c'/%3E%3Cstop offset='1' stop-color='%23e58a5a'/%3E%3C/linearGradient%3E%3C/defs%3E %3Crect width='100' height='70' fill='url(%23s)'/%3E %3Cg fill='none' stroke='%23f7bd76' stroke-linecap='round' stroke-width='2.4'%3E%3Cpath d='M36 62a14 14 0 0 1 28 0' /%3E%3Cpath d='M26 62a24 24 0 0 1 48 0' opacity='.7'/%3E%3Cpath d='M16 62a34 34 0 0 1 68 0' opacity='.45'/%3E%3C/g%3E %3Ccircle cx='50' cy='62' r='6' fill='%23f7bd76'/%3E%3Cpath d='M50 62v8' stroke='%23f7bd76' stroke-width='2.4'/%3E %3Cpath d='M0 70q25-6 50 0t50 0v30H0z' fill='%231c2537'/%3E %3Cpath d='M0 82h100M0 90h100' stroke='%2333415c' stroke-width='1.2'/%3E%3C/svg%3E");
@@ -96,8 +94,8 @@
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 6px;
-  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  border: var(--border-width) solid var(--rule);
   background: var(--paper);
   transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
@@ -109,7 +107,7 @@
   transform: translate(4px, -4px);
 }
 .player[data-type="podcast"] .sleeve img {
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 .player[data-type="video"] .sleeve {
   width: 100%;
@@ -117,7 +115,7 @@
 }
 .player[data-type="video"] .sleeve img,
 .player[data-type="video"] .sleeve .blank {
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 .player[data-type="video"] .sleeve img {
   height: 100%;
@@ -132,37 +130,37 @@
   position: absolute;
   z-index: 2;
   inset: 50% auto auto 50%;
-  width: 40px;
-  height: 40px;
-  margin: -20px 0 0 -20px;
+  width: var(--space-10);
+  height: var(--space-10);
+  margin: calc(-1 * var(--space-5)) 0 0 calc(-1 * var(--space-5));
   border-radius: 50%;
   background: var(--accent)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7v10l8-5z' fill='%23fff'/%3E%3C/svg%3E")
     center / 22px no-repeat;
-  transition: transform 0.2s;
+  transition: transform var(--duration-base);
 }
 .player[data-type="video"] .player-k::before {
-  content: "▶ ";
+  content: "▶ " / "";
 }
 .player-t {
   display: grid;
-  gap: 4px;
+  gap: var(--space-1);
   min-width: 0;
   line-height: 1.35;
 }
 .player-k {
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
   font: 500 11px / 1 var(--mono);
   letter-spacing: 0.06em;
   text-transform: lowercase;
   color: var(--muted);
 }
 .player-k::before {
-  content: "♪ ";
+  content: "♪ " / "";
   color: var(--accent);
 }
 .player[data-type="podcast"] .player-k::before {
-  content: "◉ ";
+  content: "◉ " / "";
 }
 .player-title {
   font: 700 21px / 1.15 var(--display);
@@ -178,16 +176,16 @@
 .player-go {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin-top: 8px;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
   font: 500 13px / 1 var(--mono);
   color: var(--accent);
 }
 .player-go::before {
   content: "";
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: var(--space-4);
+  height: var(--space-4);
   background: center / contain no-repeat;
 }
 .player[data-platform="youtube"] .player-go::before {
@@ -227,7 +225,7 @@
 /* ---- link cards: a page worth reading elsewhere, as a text bookmark with its title, a line about it and who
    published it. Cards in a row sit closer together, as a reading list. */
 .link {
-  margin: 32px 0;
+  margin: var(--space-8) 0;
 }
 .link + .link {
   margin-top: -18px;
@@ -235,22 +233,24 @@
 .link-card {
   display: flex;
   align-items: stretch;
-  border: 1px solid var(--line);
-  border-radius: 18px;
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--radius-lg);
   overflow: hidden;
   color: var(--ink);
   text-decoration: none;
-  transition: border-color 0.2s;
+  transition: border-color var(--duration-base);
 }
 .prose .link-card {
   text-decoration: none;
 }
-.prose .link-card:hover {
-  color: var(--ink);
+@media (hover: hover) {
+  .prose .link-card:hover {
+    color: var(--ink);
+  }
 }
 .link-card:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: var(--focus-width) solid var(--accent);
+  outline-offset: var(--focus-offset);
 }
 .link-t {
   display: flex;
@@ -258,7 +258,7 @@
   flex-direction: column;
   gap: 6px;
   min-width: 0;
-  padding: 18px 20px;
+  padding: var(--space-5);
 }
 .link-title {
   font: 700 19px / 1.2 var(--display);
@@ -278,7 +278,7 @@
 .link-site {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   min-width: 0;
   margin-top: auto;
   padding-top: 6px;
@@ -308,7 +308,7 @@
   text-overflow: ellipsis;
 }
 .link-host::before {
-  content: "· ";
+  content: "· " / "";
 }
 @media (hover: hover) {
   .link-card:hover {
@@ -320,7 +320,7 @@
 }
 @media (max-width: 640px) {
   .link-t {
-    padding: 14px 16px;
+    padding: 14px var(--space-4);
   }
   .link-title {
     font-size: 17px;

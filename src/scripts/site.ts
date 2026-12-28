@@ -16,13 +16,22 @@ find(".theme-toggle").addEventListener("click", () => {
 });
 
 // ---- search -------------------------------------------------------------
+const searchTrigger = find("[data-search-open]", document, HTMLButtonElement);
+const searchKbd = searchTrigger.querySelector<HTMLElement>("[data-search-kbd]");
+const isApple = /mac|iphone|ipad|ipod/i.test(navigator.platform || navigator.userAgent);
+if (searchKbd !== null && !isApple) {
+  searchKbd.textContent = "Ctrl K";
+}
+
 const modal = find("[data-search]");
+const modalBox = find(".search-box", modal);
 const input = find("input", modal, HTMLInputElement);
 const results = find("[role=listbox]", modal);
 // Fetched on first open and kept; dropped on failure so the next open tries again.
 let index: Promise<SearchEntry[]> | undefined;
 let entries: SearchEntry[] = [];
 let selected = 0;
+let searchOpener: HTMLElement | null = null;
 
 async function loadIndex(): Promise<SearchEntry[]> {
   const response = await fetch("/search.json");
@@ -62,6 +71,7 @@ function render(): void {
 }
 
 async function openSearch(): Promise<void> {
+  searchOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   modal.hidden = false;
   input.value = "";
   selected = 0;
@@ -79,9 +89,12 @@ async function openSearch(): Promise<void> {
 
 function closeSearch(): void {
   modal.hidden = true;
+  const target = searchOpener !== null && searchOpener.isConnected ? searchOpener : searchTrigger;
+  searchOpener = null;
+  target.focus();
 }
 
-find("[data-search-open]").addEventListener("click", () => {
+searchTrigger.addEventListener("click", () => {
   void openSearch();
 });
 input.addEventListener("input", () => {
@@ -110,8 +123,30 @@ document.addEventListener("keydown", event => {
   const links = results.querySelectorAll("a");
   switch (event.key) {
     case "Escape":
+      event.preventDefault();
       closeSearch();
       break;
+    case "Tab": {
+      const focusables = [...modalBox.querySelectorAll<HTMLElement>("input, a[href], button:not([disabled])")];
+      if (focusables.length <= 1) {
+        event.preventDefault();
+        input.focus();
+        break;
+      }
+      const first = focusables[0];
+      const last = focusables.at(-1);
+      if (first === undefined || last === undefined) {
+        break;
+      }
+      if (event.shiftKey && (document.activeElement === first || !modalBox.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+      break;
+    }
     case "ArrowDown":
     case "ArrowUp":
       event.preventDefault();
@@ -183,6 +218,7 @@ if (copyPage !== null) {
   const label = find("span", main);
   const more = find(".cp-more", copyPage, HTMLButtonElement);
   const menu = find(".cp-menu", copyPage);
+  const items = [...menu.querySelectorAll<HTMLElement>("[role=menuitem]")];
   const source = copyPage.dataset.copyPage ?? "";
   // Fetched early so the click handler can write to the clipboard soon enough for Safari, which only allows it
   // shortly after the click. A failed fetch shows as a failed copy.
@@ -204,6 +240,13 @@ if (copyPage !== null) {
     // `hidden` can also be "until-found"; any hidden state opens the menu.
     setMenu(menu.hidden !== false);
   });
+  more.addEventListener("keydown", event => {
+    if (event.key === "ArrowDown" && menu.hidden !== false) {
+      event.preventDefault();
+      setMenu(true);
+      items[0]?.focus();
+    }
+  });
   find("[data-act=copy]", menu).addEventListener("click", () => {
     setMenu(false);
     void copyMarkdown();
@@ -214,8 +257,28 @@ if (copyPage !== null) {
     }
   });
   document.addEventListener("keydown", event => {
+    if (menu.hidden !== false) {
+      return;
+    }
     if (event.key === "Escape") {
       setMenu(false);
+      more.focus();
+      return;
+    }
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (items.length === 0) {
+        return;
+      }
+      const current = items.findIndex(item => item === document.activeElement);
+      let next: number;
+      if (current < 0) {
+        next = event.key === "ArrowDown" ? 0 : items.length - 1;
+      } else {
+        const delta = event.key === "ArrowDown" ? 1 : items.length - 1;
+        next = (current + delta) % items.length;
+      }
+      items[next]?.focus();
     }
   });
 }

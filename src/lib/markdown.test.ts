@@ -62,7 +62,10 @@ test("a card block for a Spotify episode is a podcast card that says where it op
   assert.match(page, /<a href="https:\/\/open\.spotify\.com\/episode\/4cOdK2wGLETKBW3PvgPWqT" class="player-card"/);
   assert.match(page, /<img src="\.\/episode\.jpg" alt="" width="256" height="256">/);
   assert.match(page, /<b class="player-title">an episode<\/b><span class="player-note">from minute 32<\/span>/);
-  assert.match(page, /<span class="player-go">listen on spotify ↗<\/span>/);
+  assert.match(
+    page,
+    /<span class="player-go">listen on spotify <span class="card-arr" aria-hidden="true">↗<\/span><\/span>/,
+  );
   assert.match(page, /<\/div>\n<p>after<\/p>$/);
   assert.doesNotMatch(page, /vinyl|<code/);
 });
@@ -78,7 +81,7 @@ test("only the link is needed: a track is a song, with a title from its type and
 test("a YouTube link is a video unless the block says otherwise, and the call to action follows the platform", async () => {
   const video = await html(block("url: https://youtu.be/dQw4w9WgXcQ\nimage: ./frame.jpg"));
   assert.match(video, /data-type="video" data-platform="youtube"/);
-  assert.match(video, /a video worth a watch.*watch on youtube ↗/);
+  assert.match(video, /a video worth a watch.*watch on youtube <span class="card-arr" aria-hidden="true">↗<\/span>/);
   assert.match(video, /<img src="\.\/frame\.jpg" alt="" width="320" height="180">/);
   const podcast = await html(block("type: podcast\nurl: https://youtu.be/dQw4w9WgXcQ"));
   assert.match(podcast, /data-type="podcast" data-platform="youtube"/);
@@ -99,14 +102,20 @@ test("any other address is a text link card with its title, note and site", asyn
   assert.match(page, /^<p>before<\/p>\n<div class="link">/);
   assert.match(page, /<a href="https:\/\/jvns\.ca\/blog\/git-config\/\?page=2" class="link-card" target="_blank"/);
   assert.match(page, /<b class="link-title">popular git config options<\/b><span class="link-desc">the options/);
-  assert.match(page, /<span class="link-name">julia evans<\/span><span class="link-host">jvns\.ca<\/span> ↗/);
+  assert.match(
+    page,
+    /<span class="link-name">julia evans<\/span><span class="link-host">jvns\.ca<\/span> <span class="card-arr" aria-hidden="true">↗<\/span>/,
+  );
 });
 
 test("a link card needs only its address: the address as title, the host as site", async () => {
   const page = await html(block("url: https://www.example.com/notes/caffè/"));
   assert.match(page, /<div class="link">/);
   assert.match(page, /<b class="link-title">example\.com\/notes\/caffè<\/b>/);
-  assert.match(page, /<span class="link-name">example\.com<\/span> ↗/);
+  assert.match(
+    page,
+    /<span class="link-name">example\.com<\/span> <span class="card-arr" aria-hidden="true">↗<\/span>/,
+  );
   assert.doesNotMatch(page, /link-desc|link-host|<img/);
   // A Spotify link can still be a bookmark when the block says so.
   assert.match(
