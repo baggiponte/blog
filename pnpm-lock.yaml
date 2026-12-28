@@ -286,6 +286,12 @@ importers:
       '@baggiponte/design':
         specifier: workspace:*
         version: link:../design
+      '@fontsource-variable/bricolage-grotesque':
+        specifier: 5.3.0
+        version: 5.3.0
+      '@fontsource-variable/instrument-sans':
+        specifier: 5.3.0
+        version: 5.3.0
 
   workers/redirects:
     devDependencies:

@@ -1,7 +1,6 @@
 /* The blog's look on a 980×552 slide: Slidev loads this for every deck on the theme. */
-@import "@fontsource-variable/bricolage-grotesque";
-@import "@fontsource-variable/instrument-sans";
 @import "@baggiponte/design/tokens.css";
+@import "@baggiponte/design/fonts.css";
 
 :root {
   --slidev-theme-primary: var(--accent);
@@ -12,9 +11,9 @@
   --slidev-code-font-family: var(--mono);
   --slidev-code-font-size: 15px;
   --slidev-code-line-height: 1.7;
-  --slidev-code-padding: 16px 18px;
-  --slidev-code-radius: 16px;
-  --slidev-code-margin: 20px 0;
+  --slidev-code-padding: var(--space-4) 18px;
+  --slidev-code-radius: var(--radius-lg);
+  --slidev-code-margin: var(--space-5) 0;
   --slidev-code-tab-divider: var(--code-line);
   --slidev-code-tab-text-color: var(--code-muted);
   --slidev-code-tab-active-text-color: var(--ink);
@@ -31,12 +30,20 @@ html.dark {
 
 .slidev-layout {
   height: 100%;
-  padding: 44px 56px 52px;
+  padding: 44px var(--space-14) var(--space-14);
   background: var(--paper);
   color: var(--ink);
   font: 20px / 1.5 var(--sans);
   -webkit-font-smoothing: antialiased;
   overflow-wrap: break-word;
+}
+.slidev-layout :focus-visible {
+  outline: var(--focus-width) solid var(--accent);
+  outline-offset: var(--focus-offset);
+}
+.slidev-layout ::selection {
+  background: var(--mark);
+  color: var(--ink);
 }
 
 /* ---- type ---- */
@@ -84,7 +91,7 @@ html.dark {
   list-style: decimal;
 }
 .slidev-layout li + li {
-  margin-top: 8px;
+  margin-top: var(--space-2);
 }
 .slidev-layout li::marker {
   color: var(--accent);
@@ -93,6 +100,7 @@ html.dark {
   text-decoration: underline;
   text-decoration-color: var(--accent);
   text-underline-offset: 4px;
+  transition: color var(--duration-fast) var(--ease-out);
 }
 .slidev-layout a:hover {
   color: var(--accent);
@@ -109,12 +117,12 @@ html.dark {
   font: 0.84em var(--mono);
   background: var(--mark);
   padding: 2px 7px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 .slidev-layout blockquote {
-  margin: 20px 0;
-  padding: 4px 0 4px 20px;
-  border-left: 2px solid var(--accent);
+  margin: var(--space-5) 0;
+  padding: var(--space-1) 0 var(--space-1) var(--space-5);
+  border-left: var(--border-width-strong) solid var(--accent);
   color: var(--muted);
 }
 .slidev-layout blockquote > * {
@@ -122,33 +130,101 @@ html.dark {
 }
 .slidev-layout hr {
   border: 0;
-  border-top: 1px solid var(--line);
+  border-top: var(--border-width) solid var(--line);
   margin: 28px 0;
 }
 .slidev-layout img {
   max-width: 100%;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
+
+/* ---- tables ---- */
 .slidev-layout table {
   width: 100%;
-  border-collapse: collapse;
-  font-size: 17px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  background: var(--code-bg);
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
 }
-.slidev-layout th,
-.slidev-layout td {
-  border-bottom: 1px solid var(--line);
-  padding: 8px 12px;
+.slidev-layout thead th {
+  font: 600 12px / 1.2 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: var(--border-width-strong) solid var(--rule);
+  padding: 10px var(--space-3);
   text-align: left;
 }
-.slidev-layout th {
-  font-weight: 600;
-  border-bottom-color: var(--rule);
+.slidev-layout td {
+  border-bottom: var(--border-width) solid var(--line);
+  padding: 10px var(--space-3);
+  text-align: left;
+  color: var(--ink);
+}
+.slidev-layout tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ---- token-driven charts ---- */
+.slide-data-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: var(--space-6);
+  align-items: start;
+  margin-top: var(--space-5);
+}
+.slide-chart {
+  margin: 0;
+  padding: var(--space-4);
+  background: var(--code-bg);
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--radius-md);
+}
+.slide-chart figcaption {
+  margin-top: var(--space-2);
+  font: 500 12px / 1.3 var(--mono);
+  color: var(--muted);
+}
+.slide-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.chart-axis {
+  stroke: var(--rule);
+  stroke-width: var(--border-width);
+}
+.chart-grid {
+  stroke: var(--line);
+  stroke-width: var(--border-width);
+  stroke-dasharray: 3 4;
+}
+.chart-bar {
+  fill: var(--muted);
+}
+.chart-bar--accent {
+  fill: var(--accent);
+}
+.chart-bar--ok {
+  fill: var(--ok);
+}
+.chart-label {
+  fill: var(--muted);
+  font: 500 12px / 1 var(--mono);
+}
+.chart-value {
+  fill: var(--ink);
+  font: 600 12px / 1 var(--mono);
 }
 
 /* ---- code: the blog's tile, with the filename (```py [main.py]) as its caption ---- */
 .slidev-code-wrapper,
 .slidev-code-group {
-  border: 1px solid var(--code-line);
+  border: var(--border-width) solid var(--code-line);
   border-radius: var(--slidev-code-radius);
   background: var(--code-bg);
   overflow: hidden;
@@ -181,9 +257,12 @@ html.dark {
 /* ---- the brand and slide number, on every slide but the cover ---- */
 .slide-foot {
   position: absolute;
-  inset: auto 56px 18px;
+  inset: auto var(--space-14) 18px;
+  padding-top: var(--space-2);
+  border-top: var(--border-width) solid var(--line);
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
   font: 500 12px / 1 var(--mono);
   color: var(--muted);
   pointer-events: none;
@@ -203,8 +282,8 @@ html.dark {
 .slidev-layout.cover {
   display: grid;
   grid-template: "kicker aside" auto "title aside" 1fr "byline aside" auto / 1fr auto;
-  column-gap: 40px;
-  padding: 56px 64px;
+  column-gap: var(--space-10);
+  padding: var(--space-14) var(--space-16);
 }
 .cover .kicker {
   grid-area: kicker;
@@ -241,6 +320,38 @@ html.dark {
   border-radius: 0;
 }
 
+/* ---- quote ---- */
+.slidev-layout.quote {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.quote .quote-frame {
+  margin: 0;
+  max-width: 780px;
+  padding: var(--space-2) 0 var(--space-2) var(--space-8);
+  border-left: var(--border-width-strong) solid var(--accent);
+}
+.quote blockquote {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  font: 700 38px / 1.2 var(--display);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.quote .quote-cite {
+  margin-top: var(--space-6);
+  font: 500 15px / 1.3 var(--mono);
+  color: var(--muted);
+}
+.quote .quote-cite cite {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--ink);
+}
+
 /* ---- section divider ---- */
 .slidev-layout.section {
   display: flex;
@@ -258,7 +369,7 @@ html.dark {
   letter-spacing: -0.05em;
   margin: 0;
   padding-top: 26px;
-  border-top: 1px solid var(--rule);
+  border-top: var(--border-width) solid var(--rule);
 }
 
 /* ---- code: a short heading and one large block ---- */
@@ -269,8 +380,16 @@ html.dark {
 .slidev-layout.code h1 {
   font-size: 30px;
   letter-spacing: -0.035em;
-  margin-bottom: 16px;
+  margin-bottom: var(--space-4);
 }
 .slidev-layout.code .slidev-code {
   --slidev-code-font-size: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slidev-layout,
+  .slidev-layout * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
