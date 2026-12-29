@@ -125,6 +125,7 @@ test("malformed JSON and incompatible goals show clear errors and disable downlo
   const downloadButton = page.getByRole("button", { name: /download \.workout/i });
 
   await editor.fill("{ broken json");
+  await expect(editor).toHaveAttribute("aria-invalid", "true");
   await expect(errorList).toBeVisible();
   await expect(errorList).toContainText("JSON syntax error");
   await expect(downloadButton).toBeDisabled();
@@ -144,6 +145,7 @@ test("malformed JSON and incompatible goals show clear errors and disable downlo
       ],
     }),
   );
+  await expect(editor).toHaveAttribute("aria-invalid", "true");
   await expect(errorList).toBeVisible();
   await expect(errorList).toContainText("reps");
   await expect(errorList).toContainText('Goal "distance" is not supported');
@@ -158,6 +160,7 @@ test("malformed JSON and incompatible goals show clear errors and disable downlo
     }),
   );
   await page.getByRole("button", { name: "format" }).click();
+  await expect(editor).not.toHaveAttribute("aria-invalid", "true");
   await expect(page.locator("#status")).toHaveText("formatted json");
   await expect(downloadButton).toBeEnabled();
 });

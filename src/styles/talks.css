@@ -1,11 +1,5 @@
 /* The talks page: three views of the same talks (by talk, timeline, map) on the blog's layout and tokens. */
 .talks {
-  /* The dots, circles and markers were sized as content boxes on the old talks site. */
-  & *,
-  & ::before,
-  & ::after {
-    box-sizing: content-box;
-  }
   & a {
     color: var(--accent);
     text-decoration: underline;
@@ -13,12 +7,12 @@
   }
   & > header {
     margin: 0;
-    padding-block: 96px 40px;
+    padding-block: var(--space-24) var(--space-10);
   }
   h1 {
     font: 800 clamp(44px, 7vw, 72px) / 0.95 var(--display);
     letter-spacing: -0.05em;
-    margin: 0 0 20px;
+    margin: 0 0 var(--space-5);
   }
   & > header p {
     margin: 0;
@@ -31,9 +25,9 @@
   article {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 8.5rem;
-    column-gap: 2rem;
-    padding: 26px 0;
-    border-top: 1px solid var(--line);
+    column-gap: var(--space-8);
+    padding: var(--space-6) 0;
+    border-top: var(--border-width) solid var(--line);
   }
   article > * {
     grid-column: 1;
@@ -41,20 +35,22 @@
   h2 {
     font: 700 23px / 1.2 var(--display);
     letter-spacing: -0.03em;
-    margin: 0 0 8px;
+    margin: 0 0 var(--space-2);
   }
   h2 a {
     color: inherit;
     text-decoration: none;
   }
-  h2 a:hover {
-    color: var(--accent);
+  @media (hover: hover) {
+    h2 a:hover {
+      color: var(--accent);
+    }
   }
   h2 .kind {
     margin-left: 6px;
-    padding: 1px 8px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
+    padding: 1px var(--space-2);
+    border: var(--border-width) solid var(--line);
+    border-radius: var(--radius-pill);
     vertical-align: 0.2em;
     font-size: 0.75rem;
     font-weight: 500;
@@ -62,13 +58,13 @@
     color: var(--muted);
   }
   article p {
-    margin: 8px 0 16px;
+    margin: var(--space-2) 0 var(--space-4);
     color: var(--muted);
   }
   /* Every edition of a talk, newest first, as a timeline: a dot per edition on a thin line, then slides / video / code. */
   .editions {
     list-style: none;
-    margin: 4px 0 0;
+    margin: var(--space-1) 0 0;
     padding: 0 0 0 28px;
     font-size: 0.9rem;
   }
@@ -76,7 +72,7 @@
     position: relative;
     display: grid;
     grid-template-columns: 6.5rem minmax(0, 1fr) auto;
-    gap: 0 16px;
+    gap: 0 var(--space-4);
     padding: 7px 0;
   }
   .editions li::before {
@@ -84,12 +80,12 @@
     position: absolute;
     left: -24px;
     top: 14px;
-    width: 7px;
-    height: 7px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     border: 1.5px solid var(--muted);
     background: var(--paper);
-    z-index: 1;
+    z-index: var(--z-base);
   }
   .editions li:first-child::before {
     border-color: var(--accent);
@@ -102,7 +98,7 @@
     left: -19.5px;
     top: 19px;
     height: 100%;
-    width: 1px;
+    width: var(--border-width);
     background: var(--muted);
     opacity: 0.35;
   }
@@ -118,29 +114,30 @@
     display: grid;
     /* fixed slots so slides / video / code line up down the list; a longer label grows its slot instead of overlapping */
     grid-template-columns: repeat(3, minmax(3.25rem, max-content));
-    gap: 8px;
+    gap: var(--space-2);
     justify-items: end;
   }
   .editions .links a {
     color: var(--muted);
     text-decoration-color: var(--line);
   }
-  .editions .links a:hover {
-    color: var(--accent);
-    text-decoration-color: currentColor;
+  @media (hover: hover) {
+    .editions .links a:hover {
+      color: var(--accent);
+      text-decoration-color: currentColor;
+    }
   }
   /* Organiser logos (site/venues.json) on a small white tile, so dark marks stay visible in dark mode. */
   .logo {
     display: inline-block;
-    box-sizing: border-box;
-    width: 20px;
-    height: 20px;
-    margin-right: 8px;
+    width: var(--space-5);
+    height: var(--space-5);
+    margin-right: var(--space-2);
     vertical-align: -5px;
   }
   img.logo {
     padding: 2px;
-    border-radius: 5px;
+    border-radius: var(--radius-sm);
     background: #fff;
     box-shadow: 0 0 0 1px var(--line);
     object-fit: contain;
@@ -158,44 +155,32 @@
     font-size: 0.95rem;
     line-height: 1.5;
   }
-  @media (max-width: 640px) {
-    & > header {
-      padding-block: 56px 32px;
-    }
-  }
-  @media (max-width: 640px) {
-    article {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    article > time {
-      grid-column: 1;
-      grid-row: auto;
-      justify-self: start;
-    }
-    .editions li {
-      grid-template-columns: minmax(0, 1fr);
-      padding: 6px 0;
-    }
-    .editions .links {
-      justify-items: start;
-    }
-  }
   /* View switcher: plain words with the site nav's pastel marker on the active one, flush with the heading. */
   .views {
     display: flex;
     justify-content: start;
-    gap: 24px;
-    margin: 0 0 20px;
+    gap: var(--space-5);
+    margin: 0 0 var(--space-4);
     font-size: 15px;
   }
   .views a {
-    padding-block: 5px;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-compact);
+    padding: var(--space-2) var(--space-1);
     color: var(--muted);
     text-decoration: none;
-    transition: color 0.2s;
+    transition:
+      color var(--duration-base),
+      transform var(--duration-fast);
   }
-  .views a:hover {
-    color: var(--ink);
+  @media (hover: hover) {
+    .views a:hover {
+      color: var(--ink);
+    }
+  }
+  .views a:active {
+    transform: translateY(1px);
   }
   .views a[aria-current] {
     color: var(--ink);
@@ -209,13 +194,13 @@
     display: none;
   }
   :is(.timeline, .map) {
-    padding-top: 32px;
-    border-top: 1px solid var(--rule);
+    padding-top: var(--space-8);
+    border-top: var(--border-width) solid var(--rule);
   }
   /* Timeline view: every appearance as a dot on one time axis, stacked where dates are close, then listed by year. */
   .axis {
     position: relative;
-    height: calc(var(--rows, 1) * 16px + 40px);
+    height: calc(var(--rows, 1) * 16px + 44px);
     margin: 0 6px;
   }
   .axis::before {
@@ -224,14 +209,14 @@
     left: -6px;
     right: -6px;
     bottom: 22px;
-    height: 1px;
+    height: var(--border-width);
     background: var(--muted);
     opacity: 0.35;
   }
   .axis span {
     position: absolute;
     bottom: 0;
-    padding-left: 4px;
+    padding-left: var(--space-1);
     font-size: 0.8rem;
     line-height: 1;
     color: var(--muted);
@@ -242,42 +227,60 @@
     position: absolute;
     left: 0;
     bottom: 14px;
-    height: 12px;
-    width: 1px;
+    height: var(--space-3);
+    width: var(--border-width);
     background: var(--muted);
     opacity: 0.35;
   }
+  /* Hit target stays >=28px while ::before draws the compact 15px timeline dot. */
   .axis button {
     position: absolute;
-    bottom: calc(28px + var(--row, 0) * 16px);
-    width: 12px;
-    height: 12px;
+    bottom: calc(21px + var(--row, 0) * 16px);
+    width: 28px;
+    height: 28px;
     padding: 0;
     translate: -50%;
+    border: 0;
     border-radius: 50%;
-    border: 1.5px solid var(--muted);
-    background: var(--paper);
+    background: transparent;
     cursor: pointer;
   }
   .axis button::before {
     content: "";
     position: absolute;
-    inset: -4px;
+    left: 50%;
+    top: 50%;
+    width: 15px;
+    height: 15px;
+    translate: -50% -50%;
+    border-radius: 50%;
+    border: 1.5px solid var(--muted);
+    background: var(--paper);
+  }
+  .axis button::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+  }
+  .axis button:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: var(--focus-offset);
   }
   :is(.timeline, .map) [data-talk] {
-    transition: opacity 0.15s;
+    transition: opacity var(--duration-fast);
   }
   :is(.timeline, .map).active [data-talk]:not(.on) {
     opacity: 0.25;
   }
   :is(.timeline, .map) li.on::before,
-  .axis .on {
+  .axis .on::before {
     border-color: var(--accent);
     background: var(--accent);
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
   }
   .total {
-    margin: 0 0 8px;
+    margin: 0 0 var(--space-2);
     color: var(--muted);
   }
   .total strong {
@@ -289,12 +292,12 @@
     color: var(--ink);
   }
   :is(.timeline, .map) h2 span {
-    margin-left: 12px;
+    margin-left: var(--space-3);
     font-weight: 400;
     font-size: 0.9rem;
   }
   .caption {
-    margin: 12px 0 0;
+    margin: var(--space-3) 0 0;
     min-height: 3.2em;
     color: var(--muted);
   }
@@ -302,7 +305,7 @@
     color: var(--ink);
   }
   :is(.timeline, .map) h2 {
-    margin: 28px 0 4px;
+    margin: 28px 0 var(--space-1);
     font-size: 1rem;
     color: var(--muted);
     font-variant-numeric: tabular-nums;
@@ -316,18 +319,18 @@
     position: relative;
     display: grid;
     grid-template-columns: 6.5rem minmax(0, 1fr);
-    gap: 0 16px;
-    padding: 8px 0 8px 28px;
-    border-top: 1px solid var(--line);
+    gap: 0 var(--space-4);
+    padding: var(--space-2) 0 var(--space-2) 28px;
+    border-top: var(--border-width) solid var(--line);
     cursor: pointer;
   }
   :is(.timeline, .map) li::before {
     content: "";
     position: absolute;
-    left: 4px;
+    left: var(--space-1);
     top: 15px;
-    width: 7px;
-    height: 7px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     border: 1.5px solid var(--muted);
     background: var(--paper);
@@ -349,12 +352,9 @@
     color: inherit;
     text-decoration: none;
   }
-  :is(.timeline, .map) .talk a:hover {
-    color: var(--accent);
-  }
-  @media (max-width: 640px) {
-    :is(.timeline, .map) li {
-      grid-template-columns: minmax(0, 1fr);
+  @media (hover: hover) {
+    :is(.timeline, .map) .talk a:hover {
+      color: var(--accent);
     }
   }
   /* Map view: Europe as dots, a circle per city sized by its talks; a city shows its talks, a talk lights its cities. */
@@ -372,31 +372,49 @@
     stroke-width: 3.2;
     stroke-linecap: round;
   }
+  /* Hit target stays >=28px while ::before draws the proportionally sized city dot. */
   .place {
+    --dot: max(12px, calc(var(--r, 7) * 200cqw / 960));
     position: absolute;
     left: var(--x);
     top: var(--y);
-    width: max(10px, calc(var(--r, 7) * 200cqw / 960));
-    aspect-ratio: 1;
+    width: max(28px, var(--dot));
+    height: max(28px, var(--dot));
     translate: -50% -50%;
     padding: 0;
+    border: 0;
     border-radius: 50%;
-    border: 1.5px solid var(--muted);
-    background: color-mix(in srgb, var(--accent) 35%, var(--paper));
+    background: transparent;
     font: inherit;
     cursor: pointer;
-    transition: opacity 0.15s;
+    transition: opacity var(--duration-fast);
   }
   .place::before {
     content: "";
     position: absolute;
-    inset: -4px;
+    left: 50%;
+    top: 50%;
+    width: var(--dot);
+    height: var(--dot);
+    translate: -50% -50%;
     border-radius: 50%;
+    border: 1.5px solid var(--muted);
+    background: color-mix(in srgb, var(--accent) 35%, var(--paper));
+  }
+  .place::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+  }
+  .place:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: var(--focus-offset);
   }
   .place span {
     position: absolute;
     top: 50%;
-    left: calc(100% + 6px);
+    left: calc(50% + var(--dot) / 2 + 6px);
     translate: 0 -50%;
     white-space: nowrap;
     font-size: 0.85rem;
@@ -410,36 +428,45 @@
   }
   .place.left span {
     left: auto;
-    right: calc(100% + 6px);
+    right: calc(50% + var(--dot) / 2 + 6px);
   }
   .place b {
-    font-weight: 400;
-    color: var(--muted);
+    font-weight: 500;
+    color: var(--ink);
   }
   .place.online {
     width: auto;
-    aspect-ratio: auto;
-    padding: 2px 14px;
-    border-radius: 999px;
-    border-style: dashed;
+    height: auto;
+    min-height: 32px;
+    padding: var(--space-1) 14px;
+    border: 1.5px dashed var(--muted);
+    border-radius: var(--radius-pill);
     background: var(--paper);
+  }
+  .place.online::before {
+    content: none;
   }
   .place.online span {
     position: static;
     translate: none;
-    font-weight: 400;
-    color: var(--muted);
+    font-weight: 500;
+    color: var(--ink);
   }
-  .place.on {
+  .place.on::before {
+    border-color: var(--accent);
+    background: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+  .place.online.on {
     border-color: var(--accent);
     background: var(--accent);
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
   }
   .place.on b {
-    color: var(--accent);
+    color: var(--ink);
   }
   .place.online.on :is(span, b) {
-    color: var(--paper);
+    color: var(--on-accent);
     text-shadow: none;
   }
   .map.active .place:not(.on) {
@@ -450,25 +477,25 @@
     position: absolute;
     left: var(--x);
     top: var(--y);
-    z-index: 2;
+    z-index: var(--z-dropdown);
     width: min(22rem, 75cqw);
-    translate: 24px -18px;
+    translate: var(--space-6) -18px;
     padding: 10px 14px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
+    border: var(--border-width) solid var(--rule);
+    border-radius: var(--radius-md);
     background: var(--paper);
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--shadow-sm);
     font-size: 0.85rem;
     color: var(--muted);
   }
   .card.west {
-    translate: calc(-100% - 24px) -18px;
+    translate: calc(-100% - var(--space-6)) -18px;
   }
   .card.up {
-    translate: 24px calc(18px - 100%);
+    translate: var(--space-6) calc(18px - 100%);
   }
   .card.west.up {
-    translate: calc(-100% - 24px) calc(18px - 100%);
+    translate: calc(-100% - var(--space-6)) calc(18px - 100%);
   }
   .card.on {
     display: block;
@@ -483,7 +510,7 @@
   .map .card li {
     grid-template-columns: 6rem minmax(0, 1fr);
     gap: 0 10px;
-    padding: 4px 0;
+    padding: var(--space-1) 0;
     cursor: auto;
   }
   .map .card li::before {
@@ -498,17 +525,40 @@
     flex: none;
     width: 18px;
     height: 18px;
-    margin: 1px 8px 0 0;
+    margin: 1px var(--space-2) 0 0;
   }
   .card a {
     color: inherit;
     text-decoration: none;
   }
-  .card a:hover {
-    color: var(--accent);
+  @media (hover: hover) {
+    .card a:hover {
+      color: var(--accent);
+    }
   }
   /* On phones the card opens under the map, full width, over the caption and list. */
   @media (max-width: 640px) {
+    & > header {
+      padding-block: var(--space-14) var(--space-8);
+    }
+    article {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    article > time {
+      grid-column: 1;
+      grid-row: auto;
+      justify-self: start;
+    }
+    .editions li {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 6px 0;
+    }
+    .editions .links {
+      justify-items: start;
+    }
+    :is(.timeline, .map) li {
+      grid-template-columns: minmax(0, 1fr);
+    }
     .place:not(.on, .online) span {
       display: none;
     }
@@ -517,13 +567,13 @@
       right: 0;
       top: 100%;
       width: auto;
-      margin-top: 8px;
+      margin-top: var(--space-2);
       /* beats every .west / .up offset at once. */
       translate: none !important;
     }
   }
   .note {
-    margin: 56px 0 0;
+    margin: var(--space-14) 0 0;
     font-size: 14px;
     color: var(--muted);
   }

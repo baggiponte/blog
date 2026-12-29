@@ -213,3 +213,70 @@ test("rss feed links use the canonical baggianate.com origin", async ({ request 
     expect(new URL(link).origin, link).toBe(CANONICAL_ORIGIN);
   }
 });
+
+test("keyboard Tab draws visible focus rings on header and article controls, and ⌘K restores focus on Escape", async ({
+  page,
+  request,
+}) => {
+  const [post] = await searchIndex(request);
+  if (post === undefined) {
+    throw new Error("no published posts");
+  }
+  await page.goto(post.url);
+
+  const tabUntilFocused = async (selector: string): Promise<{ outlineStyle: string; outlineWidth: number }> => {
+    for (let i = 0; i < 20; i++) {
+      await page.keyboard.press("Tab");
+      const matched = await page.evaluate(sel => {
+        const el = document.activeElement;
+        if (!(el instanceof HTMLElement) || !el.matches(sel)) {
+          return null;
+        }
+        const style = getComputedStyle(el);
+        return {
+          outlineStyle: style.outlineStyle,
+          outlineWidth: Number.parseFloat(style.outlineWidth) || 0,
+        };
+      }, selector);
+      if (matched !== null) {
+        return matched;
+      }
+    }
+    throw new Error(`could not reach ${selector} with Tab`);
+  };
+
+  for (const selector of ["button.search", "button.theme-toggle", "button.cp-main", "button.cp-more"]) {
+    const focus = await tabUntilFocused(selector);
+    expect(focus.outlineStyle, selector).not.toBe("none");
+    expect(focus.outlineWidth, selector).toBeGreaterThanOrEqual(2);
+  }
+
+  // Opening ⌘K from the search button traps Tab inside the modal and restores focus on Escape.
+  const searchBtn = page.locator("button.search");
+  await searchBtn.focus();
+  await page.keyboard.press("Enter");
+  const searchBox = page.getByRole("combobox", { name: "search posts" });
+  await expect(searchBox).toBeFocused();
+  await page.keyboard.press("Tab");
+  const focusInsideModal = await page.evaluate(
+    () => document.querySelector(".search-box")?.contains(document.activeElement) ?? false,
+  );
+  expect(focusInsideModal).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(searchBtn).toBeFocused();
+});
+
+test("mobile 390px header keeps full-size icon buttons with zero horizontal overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+
+  for (const selector of ["button.search", "button.theme-toggle"]) {
+    const box = await page.locator(selector).boundingBox();
+    expect(box, selector).not.toBeNull();
+    expect(box?.width ?? 0, `${selector} width`).toBeGreaterThanOrEqual(34);
+    expect(box?.height ?? 0, `${selector} height`).toBeGreaterThanOrEqual(34);
+  }
+});

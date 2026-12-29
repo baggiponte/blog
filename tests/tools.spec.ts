@@ -48,3 +48,44 @@ test("preferiresti is in italian, the rest of the site in english", async ({ pag
   await page.goto("/tools/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
+
+test("formatter copy button shows the toast confirmation without errors", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const errors = collectErrors(page);
+  await page.goto("/tools/formatter/");
+  const editor = page.getByRole("textbox", { name: "post text" });
+  await editor.click();
+  await page.keyboard.type("hello linkedin");
+
+  await page.locator("#copy").click();
+  const toast = page.locator("#toast");
+  await expect(toast).toHaveClass(/\bshow\b/);
+  await expect(toast).toHaveText("copied for linkedin");
+  expect(errors).toEqual([]);
+});
+
+test("preferiresti active preset keeps a visible keyboard focus ring", async ({ page }) => {
+  await page.goto("/tools/preferiresti/");
+
+  let focus: { outlineStyle: string; outlineWidth: number } | null = null;
+  for (let i = 0; i < 20; i++) {
+    await page.keyboard.press("Tab");
+    focus = await page.evaluate(() => {
+      const el = document.activeElement;
+      if (!(el instanceof HTMLElement) || !el.matches('.preset[aria-pressed="true"]')) {
+        return null;
+      }
+      const style = getComputedStyle(el);
+      return {
+        outlineStyle: style.outlineStyle,
+        outlineWidth: Number.parseFloat(style.outlineWidth) || 0,
+      };
+    });
+    if (focus !== null) {
+      break;
+    }
+  }
+  expect(focus).not.toBeNull();
+  expect(focus?.outlineStyle).not.toBe("none");
+  expect(focus?.outlineWidth ?? 0).toBeGreaterThanOrEqual(2);
+});

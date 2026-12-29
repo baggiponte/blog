@@ -350,6 +350,7 @@ export function mountWorkoutTool(): void {
 
     if (result.ok) {
       currentSpec = result.spec;
+      els.editor.removeAttribute("aria-invalid");
       els.errorList.replaceChildren();
       els.errorList.hidden = true;
       els.downloadBtn.disabled = false;
@@ -362,6 +363,7 @@ export function mountWorkoutTool(): void {
     }
 
     currentSpec = null;
+    els.editor.setAttribute("aria-invalid", "true");
     els.downloadBtn.disabled = true;
     els.errorList.replaceChildren();
     for (const issue of result.issues) {
